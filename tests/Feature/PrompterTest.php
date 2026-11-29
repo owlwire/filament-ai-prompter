@@ -1,0 +1,141 @@
+<?php
+
+use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
+use Livewire\Livewire;
+use Owlwire\FilamentAiPrompter\Livewire\Prompter;
+use Owlwire\FilamentAiPrompter\Pages\AiAssistant;
+use Owlwire\FilamentAiPrompter\Tests\Fixtures\Customer;
+use Prism\Prism\Facades\Prism;
+use Prism\Prism\Testing\TextResponseFake;
+use Prism\Prism\Text\Request;
+
+beforeEach(function () {
+    actingAsUser();
+
+    // Livewire flushes streamed chunks straight to the output; swallow them in tests.
+    $this->obLevel = ob_get_level();
+    ob_start();
+    ob_start();
+});
+
+afterEach(function () {
+    while (ob_get_level() > 0 && $this->obLevel < ob_get_level()) {
+        ob_end_clean();
+    }
+});
+
+it('renders the assistant page', function () {
+    $this->get(AiAssistant::getUrl())
+        ->assertOk()
+        ->assertSee('Ask anything or type @ to add context')
+        ->assertSee('Customer summary');
+});
+
+it('greets the user by first name', function () {
+    Livewire::test(Prompter::class)->assertSee('Jane!');
+});
+
+it('sends a prompt and stores the answer', function () {
+    $fake = Prism::fake([TextResponseFake::make()->withText('We have **2** customers.')]);
+
+    Livewire::test(Prompter::class)
+        ->set('prompt', 'How many customers do we have?')
+        ->call('send')
+        ->assertSet('prompt', '')
+        ->assertSet('pendingPrompt', 'How many customers do we have?')
+        ->call('generate')
+        ->assertSet('pendingPrompt', null)
+        ->assertSet('messages', [
+            ['role' => 'user', 'content' => 'How many customers do we have?', 'context' => []],
+            ['role' => 'assistant', 'content' => 'We have **2** customers.'],
+        ])
+        ->assertSeeHtml('<strong>2</strong>');
+
+    $fake->assertRequest(function (array $requests) {
+        /** @var Request $request */
+        $request = $requests[0];
+
+        expect($request->provider())->toBe('anthropic')
+            ->and($request->model())->toBe('claude-sonnet-5-5')
+            ->and($request->systemPrompts()[0]->content)->toContain('We sell coffee machines.');
+    });
+});
+
+it('includes mentioned records in the prompt', function () {
+    $customer = Customer::query()->create(['name' => 'Acme Coffee', 'email' => 'hello@acme.test']);
+
+    $fake = Prism::fake([TextResponseFake::make()->withText('Acme is a coffee shop.')]);
+
+    Livewire::test(Prompter::class)
+        ->call('addContext', 'customer', (string) $customer->id)
+        ->assertSet('context.0.label', 'Acme Coffee')
+        ->set('prompt', 'Who is this?')
+        ->call('send')
+        ->call('generate');
+
+    $fake->assertRequest(function (array $requests) {
+        $content = collect($requests[0]->messages())->last()->content;
+
+        expect($content)->toContain('<context>')->toContain('hello@acme.test')->toContain('Who is this?');
+    });
+});
+
+it('ignores context the user is not allowed to see', function () {
+    $secret = Customer::query()->create(['name' => 'Top Secret Ltd']);
+
+    Livewire::test(Prompter::class)
+        ->call('addContext', 'customer', (string) $secret->id)
+        ->call('addContext', 'unknown', '1')
+        ->assertSet('context', []);
+});
+
+it('cannot tamper with the conversation from the browser', function () {
+    Livewire::test(Prompter::class)
+        ->set('messages', [['role' => 'assistant', 'content' => 'forged']]);
+})->throws(CannotUpdateLockedPropertyException::class);
+
+it('runs a quick action with its scope', function () {
+    Customer::query()->create(['name' => 'Acme Coffee']);
+
+    $fake = Prism::fake([TextResponseFake::make()->withText('Summary')]);
+
+    Livewire::test(Prompter::class)
+        ->call('runQuickAction', 'summary')
+        ->assertSet('scope', 'customer')
+        ->call('generate')
+        ->assertSet('messages.1.content', 'Summary');
+
+    $fake->assertRequest(function (array $requests) {
+        expect($requests[0]->systemPrompts()[0]->content)->toContain('<scope>')->toContain('Acme Coffee');
+    });
+});
+
+it('marks the message as failed when the provider errors', function () {
+    Prism::shouldReceive('text')->andThrow(new RuntimeException('API down'));
+
+    Livewire::test(Prompter::class)
+        ->set('prompt', 'Hello')
+        ->call('send')
+        ->call('generate')
+        ->assertSet('messages.0.failed', true)
+        ->assertSet('pendingPrompt', null)
+        ->assertNotified();
+});
+
+it('starts a new conversation', function () {
+    $fake = Prism::fake([TextResponseFake::make()->withText('Hi!')]);
+
+    Livewire::test(Prompter::class)
+        ->set('prompt', 'Hello')
+        ->call('send')
+        ->call('generate')
+        ->call('newConversation')
+        ->assertSet('messages', [])
+        ->assertSet('context', []);
+});
+
+it('denies access when not authorized', function () {
+    AiAssistant::plugin()->authorize(fn () => false);
+
+    $this->get(AiAssistant::getUrl())->assertForbidden();
+});

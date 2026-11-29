@@ -1,0 +1,57 @@
+{
+    "name": "owlwire/filament-ai-prompter",
+    "description": "An AI assistant prompt for Filament panels: ask questions about your data, mention records with @ and run quick actions.",
+    "keywords": ["owlwire", "laravel", "filament", "filament-plugin", "ai", "llm", "assistant", "prompt"],
+    "homepage": "https://github.com/owlwire/filament-ai-prompter",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Owlwire",
+            "role": "Developer"
+        }
+    ],
+    "require": {
+        "php": "^8.2",
+        "filament/filament": "^4.0|^5.0",
+        "prism-php/prism": "^0.103",
+        "spatie/laravel-package-tools": "^1.16"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.0",
+        "laravel/pint": "^1.18",
+        "orchestra/testbench": "^10.0|^11.0",
+        "pestphp/pest": "^4.0|^5.0",
+        "pestphp/pest-plugin-laravel": "^4.0|^5.0",
+        "pestphp/pest-plugin-livewire": "^4.0|^5.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Owlwire\\FilamentAiPrompter\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Owlwire\\FilamentAiPrompter\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "vendor/bin/pest",
+        "analyse": "vendor/bin/phpstan analyse",
+        "format": "vendor/bin/pint"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Owlwire\\FilamentAiPrompter\\FilamentAiPrompterServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

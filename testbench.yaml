@@ -1,0 +1,8 @@
+providers:
+  - BladeUI\Icons\BladeIconsServiceProvider
+  - BladeUI\Heroicons\BladeHeroiconsServiceProvider
+  - Livewire\LivewireServiceProvider
+  - Filament\Support\SupportServiceProvider
+  - Filament\FilamentServiceProvider
+  - Prism\Prism\PrismServiceProvider
+  - Owlwire\FilamentAiPrompter\FilamentAiPrompterServiceProvider

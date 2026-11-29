@@ -1,0 +1,30 @@
+<?php
+
+return [
+    'navigation_label' => 'AI Assistant',
+    'placeholder' => 'Ask anything or type @ to add context',
+    'greeting' => [
+        'morning' => 'Good morning!',
+        'afternoon' => 'Good afternoon!',
+        'evening' => 'Good evening!',
+        'morning_name' => 'Good morning, :name!',
+        'afternoon_name' => 'Good afternoon, :name!',
+        'evening_name' => 'Good evening, :name!',
+    ],
+    'modes' => [
+        'ask' => 'Ask',
+        'agent' => 'Agent',
+    ],
+    'scope' => [
+        'all' => 'All data',
+    ],
+    'add_context' => 'Add context',
+    'remove_context' => 'Remove context',
+    'new_conversation' => 'New chat',
+    'send' => 'Send',
+    'searching' => 'Searching…',
+    'no_results' => 'No results',
+    'errors' => [
+        'failed' => 'The assistant could not answer. Please try again.',
+    ],
+];

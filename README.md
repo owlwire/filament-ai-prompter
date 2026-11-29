@@ -1,0 +1,157 @@
+# Filament AI Prompter
+
+An AI assistant for your [Filament](https://filamentphp.com) panel. Ask questions about your data in plain language, mention records with `@`, and get answers streamed live, using **any AI provider** (Anthropic, OpenAI, Gemini, Mistral, Ollama, …) via [Prism](https://prismphp.com).
+
+Works with any business: the assistant learns what it can access from your panel's resources and **always respects your policies and tenancy**.
+
+- 💬 Chat page with streaming answers and Markdown rendering
+- `@` mentions: attach any record from your resources as context
+- 🎯 Scope: focus the assistant on a resource (e.g. "Orders")
+- ⚡ Quick actions: one-click prompts for common questions
+- 🔐 Policies, tenancy and hidden attributes respected — sensitive data never leaves your app
+- 🌍 Bring your own API key, any provider; translations included (en, pt_PT)
+
+> Need the **Agent mode** (create/edit records, run actions), file & image attachments, saved conversations, a global `⌘K` assistant or usage limits? Check out **Filament AI Prompter Pro**.
+
+## Requirements
+
+- PHP 8.2+
+- Laravel 12 or 13
+- Filament 4 or 5
+
+## Installation
+
+```bash
+composer require owlwire/filament-ai-prompter
+php artisan filament:assets
+```
+
+Add your provider's API key to `.env` (see [Prism's configuration](https://prismphp.com/getting-started/configuration.html)):
+
+```dotenv
+ANTHROPIC_API_KEY=sk-ant-...
+AI_PROMPTER_PROVIDER=anthropic
+AI_PROMPTER_MODEL=claude-sonnet-5-5
+```
+
+Register the plugin in your panel provider:
+
+```php
+use Owlwire\FilamentAiPrompter\AiPrompterPlugin;
+
+public function panel(Panel $panel): Panel
+{
+    return $panel
+        // ...
+        ->plugin(AiPrompterPlugin::make());
+}
+```
+
+That's it, an **AI Assistant** page now appears in your navigation.
+
+Optionally publish the config and translations:
+
+```bash
+php artisan vendor:publish --tag="filament-ai-prompter-config"
+php artisan vendor:publish --tag="filament-ai-prompter-translations"
+```
+
+## Configuration
+
+```php
+use Owlwire\FilamentAiPrompter\AiPrompterPlugin;
+use Owlwire\FilamentAiPrompter\QuickAction;
+
+AiPrompterPlugin::make()
+    // Any Prism provider + model
+    ->provider('openai', 'gpt-5')
+    ->maxTokens(4096)
+    ->temperature(0.3)
+
+    // Tell the assistant about your business
+    ->systemPrompt(fn () => 'You are the assistant of '.filament()->getTenant()?->name.', a coffee machine retailer.')
+
+    // UI
+    ->greeting(fn ($user) => "Hi {$user->first_name} 👋")
+    ->placeholder('Ask about orders, customers, products…')
+    ->quickActions([
+        QuickAction::make('today')
+            ->label("Today's orders")
+            ->icon('heroicon-o-shopping-bag')
+            ->scope('order')
+            ->prompt('Summarise the orders created today.'),
+    ])
+
+    // Which resources can be mentioned with @ (default: all panel resources)
+    ->resources([OrderResource::class, CustomerResource::class])
+    ->excludeResources([UserResource::class])
+
+    // Never send these attributes to the AI provider (merged with config)
+    ->hiddenAttributes(['iban', 'tax_number'])
+
+    // Access & navigation
+    ->authorize(fn ($user) => $user->can('use-ai-assistant'))
+    ->navigationGroup('Tools')
+    ->navigationSort(1)
+    ->slug('assistant');
+```
+
+### Rendering the prompter anywhere
+
+Disable the page and drop the Livewire component wherever you like (a dashboard widget, a custom page…):
+
+```php
+AiPrompterPlugin::make()->page(false);
+```
+
+```blade
+<livewire:owlwire-ai-prompter />
+```
+
+### Custom context providers
+
+Expose anything to `@` mentions (documents, external APIs, …) by implementing `ContextProvider`:
+
+```php
+use Owlwire\FilamentAiPrompter\Context\ContextItem;
+use Owlwire\FilamentAiPrompter\Context\ContextProvider;
+
+class KnowledgeBaseContext implements ContextProvider
+{
+    public function getKey(): string { return 'kb'; }
+    public function getLabel(): string { return 'Knowledge base'; }
+    public function isAvailable(): bool { return auth()->check(); }
+
+    public function search(string $query, int $limit = 5): array
+    {
+        return Article::search($query)->take($limit)->get()
+            ->map(fn ($a) => new ContextItem('kb', (string) $a->id, $a->title, 'Article'))
+            ->all();
+    }
+
+    public function find(string $id): ?ContextItem { /* ... */ }
+    public function resolve(string $id): ?string { return Article::find($id)?->body; }
+    public function describeScope(int $limit): ?string { return null; }
+}
+```
+
+```php
+AiPrompterPlugin::make()->contextProviders([KnowledgeBaseContext::class]);
+```
+
+## Privacy & security
+
+- Records are fetched through each resource's `getEloquentQuery()` and filtered by `canViewAny()` / `canView()`, so users only ever send data they can already see.
+- Model `$hidden` attributes and `hidden_attributes` are never sent.
+- Data is sent directly from your server to the provider you configure, with your own API key. Nothing goes through Owlwire.
+
+## Testing
+
+```bash
+composer test
+composer analyse
+```
+
+## License
+
+MIT. See [LICENSE.md](LICENSE.md).
