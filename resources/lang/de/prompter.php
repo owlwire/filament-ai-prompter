@@ -1,0 +1,32 @@
+<?php
+
+return [
+    'navigation_label' => 'KI-Assistent',
+    'placeholder' => 'Frag etwas oder tippe @, um Kontext hinzuzufügen',
+    'greeting' => [
+        'morning' => 'Guten Morgen!',
+        'afternoon' => 'Guten Tag!',
+        'evening' => 'Guten Abend!',
+        'morning_name' => 'Guten Morgen, :name!',
+        'afternoon_name' => 'Guten Tag, :name!',
+        'evening_name' => 'Guten Abend, :name!',
+    ],
+    'modes' => [
+        'ask' => 'Fragen',
+        'agent' => 'Agent',
+    ],
+    'scope' => [
+        'all' => 'Alle Daten',
+    ],
+    'add_context' => 'Kontext hinzufügen',
+    'remove_context' => 'Kontext entfernen',
+    'new_conversation' => 'Neuer Chat',
+    'conversation_cleared' => 'Chat gelöscht',
+    'undo' => 'Rückgängig',
+    'send' => 'Senden',
+    'searching' => 'Suche…',
+    'no_results' => 'Keine Ergebnisse',
+    'errors' => [
+        'failed' => 'Der Assistent konnte nicht antworten. Bitte versuche es erneut.',
+    ],
+];

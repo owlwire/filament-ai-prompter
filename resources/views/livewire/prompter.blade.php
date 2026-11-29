@@ -17,7 +17,14 @@
         <h1 class="ow-prompter__greeting">{{ $plugin->getGreeting() }}</h1>
 
         @if (count($messages))
-            <button type="button" class="ow-prompter__new" wire:click="newConversation">
+            <button
+                type="button"
+                class="ow-prompter__new"
+                wire:click="newConversation"
+                wire:loading.attr="disabled"
+                wire:target="send,generate,newConversation"
+                @disabled($pendingPrompt)
+            >
                 <x-filament::icon icon="heroicon-m-plus" class="ow-icon" />
                 {{ __('filament-ai-prompter::prompter.new_conversation') }}
             </button>
@@ -69,7 +76,11 @@
     @endif
 
     {{-- Prompt box --}}
-    <form class="ow-prompter__box" wire:submit="send" x-on:click="$refs.input.focus()">
+    <form
+        class="ow-prompter__box"
+        wire:submit="send"
+        x-on:click="if (! $event.target.closest('select, button, a, input, textarea, label, .ow-mentions')) $refs.input.focus()"
+    >
         @if (count($context))
             <div class="ow-prompter__context">
                 @foreach ($context as $index => $item)

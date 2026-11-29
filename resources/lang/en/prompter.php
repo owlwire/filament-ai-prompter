@@ -21,6 +21,8 @@ return [
     'add_context' => 'Add context',
     'remove_context' => 'Remove context',
     'new_conversation' => 'New chat',
+    'conversation_cleared' => 'Conversation cleared',
+    'undo' => 'Undo',
     'send' => 'Send',
     'searching' => 'Searching…',
     'no_results' => 'No results',

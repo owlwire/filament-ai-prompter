@@ -9,7 +9,9 @@ Works with any business: the assistant learns what it can access from your panel
 - 🎯 Scope: focus the assistant on a resource (e.g. "Orders")
 - ⚡ Quick actions: one-click prompts for common questions
 - 🔐 Policies, tenancy and hidden attributes respected — sensitive data never leaves your app
-- 🌍 Bring your own API key, any provider; translations included (en, pt_PT)
+- 💾 The conversation survives page reloads; "New chat" can be undone
+- 🌍 Bring your own API key, any provider
+- 🗣️ Translated into English, Spanish, French, German, Italian, Dutch and Portuguese (pt_PT, pt_BR). The assistant always replies in the user's language.
 
 > Need the **Agent mode** (create/edit records, run actions), file & image attachments, saved conversations, a global `⌘K` assistant or usage limits? Check out **Filament AI Prompter Pro**.
 

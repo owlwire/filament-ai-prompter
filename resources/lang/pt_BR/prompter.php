@@ -1,0 +1,32 @@
+<?php
+
+return [
+    'navigation_label' => 'Assistente IA',
+    'placeholder' => 'Pergunte qualquer coisa ou digite @ para adicionar contexto',
+    'greeting' => [
+        'morning' => 'Bom dia!',
+        'afternoon' => 'Boa tarde!',
+        'evening' => 'Boa noite!',
+        'morning_name' => 'Bom dia, :name!',
+        'afternoon_name' => 'Boa tarde, :name!',
+        'evening_name' => 'Boa noite, :name!',
+    ],
+    'modes' => [
+        'ask' => 'Perguntar',
+        'agent' => 'Agente',
+    ],
+    'scope' => [
+        'all' => 'Todos os dados',
+    ],
+    'add_context' => 'Adicionar contexto',
+    'remove_context' => 'Remover contexto',
+    'new_conversation' => 'Nova conversa',
+    'conversation_cleared' => 'Conversa apagada',
+    'undo' => 'Desfazer',
+    'send' => 'Enviar',
+    'searching' => 'Buscando…',
+    'no_results' => 'Nenhum resultado',
+    'errors' => [
+        'failed' => 'O assistente não conseguiu responder. Tente novamente.',
+    ],
+];

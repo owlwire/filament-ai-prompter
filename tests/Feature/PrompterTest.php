@@ -122,16 +122,67 @@ it('marks the message as failed when the provider errors', function () {
         ->assertNotified();
 });
 
-it('starts a new conversation', function () {
-    $fake = Prism::fake([TextResponseFake::make()->withText('Hi!')]);
+it('keeps the conversation after a reload', function () {
+    Prism::fake([TextResponseFake::make()->withText('Hi!')]);
 
     Livewire::test(Prompter::class)
         ->set('prompt', 'Hello')
         ->call('send')
         ->call('generate')
+        ->set('scope', 'customer');
+
+    Livewire::test(Prompter::class)
+        ->assertSet('messages.0.content', 'Hello')
+        ->assertSet('messages.1.content', 'Hi!')
+        ->assertSet('scope', 'customer')
+        ->assertSee('Hi!');
+});
+
+it('marks a prompt interrupted by a reload as failed', function () {
+    Livewire::test(Prompter::class)
+        ->set('prompt', 'Hello')
+        ->call('send');
+
+    Livewire::test(Prompter::class)
+        ->assertSet('messages.0.failed', true)
+        ->assertSet('pendingPrompt', null);
+});
+
+it('starts a new conversation that can be undone', function () {
+    Prism::fake([TextResponseFake::make()->withText('Hi!')]);
+
+    $component = Livewire::test(Prompter::class)
+        ->set('prompt', 'Hello')
+        ->call('send')
+        ->call('generate')
         ->call('newConversation')
         ->assertSet('messages', [])
-        ->assertSet('context', []);
+        ->assertSet('context', [])
+        ->assertNotified(__('filament-ai-prompter::prompter.conversation_cleared'));
+
+    // The cleared conversation is not restored on reload...
+    Livewire::test(Prompter::class)->assertSet('messages', []);
+
+    // ...but "Undo" brings it back.
+    $component
+        ->dispatch(Prompter::RESTORE_EVENT)
+        ->assertSet('messages.1.content', 'Hi!');
+
+    // Undo only works once.
+    $component
+        ->call('newConversation')
+        ->dispatch(Prompter::RESTORE_EVENT)
+        ->dispatch(Prompter::RESTORE_EVENT)
+        ->assertSet('messages.1.content', 'Hi!');
+});
+
+it('does not clear the conversation while the assistant is answering', function () {
+    Livewire::test(Prompter::class)
+        ->set('prompt', 'Hello')
+        ->call('send')
+        ->call('newConversation')
+        ->assertSet('messages.0.content', 'Hello')
+        ->assertSet('pendingPrompt', 'Hello');
 });
 
 it('denies access when not authorized', function () {

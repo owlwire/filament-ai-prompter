@@ -21,6 +21,8 @@ return [
     'add_context' => 'Adicionar contexto',
     'remove_context' => 'Remover contexto',
     'new_conversation' => 'Nova conversa',
+    'conversation_cleared' => 'Conversa apagada',
+    'undo' => 'Anular',
     'send' => 'Enviar',
     'searching' => 'A pesquisar…',
     'no_results' => 'Sem resultados',

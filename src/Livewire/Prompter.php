@@ -2,9 +2,12 @@
 
 namespace Owlwire\FilamentAiPrompter\Livewire;
 
+use Filament\Actions\Action;
+use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Renderless;
 use Livewire\Component;
 use Owlwire\FilamentAiPrompter\AiPrompterPlugin;
@@ -39,9 +42,29 @@ class Prompter extends Component
     #[Locked]
     public ?string $pendingPrompt = null;
 
+    public const RESTORE_EVENT = 'owlwire-ai-prompter::restore-conversation';
+
     public function mount(): void
     {
         abort_unless($this->plugin()->isAuthorized(), 403);
+
+        $this->restoreState(session()->get($this->sessionKey(), []));
+
+        // A reload while the assistant was answering leaves an unanswered prompt.
+        $last = end($this->messages);
+
+        if ($last && $last['role'] === 'user' && ! ($last['failed'] ?? false)) {
+            $this->messages[array_key_last($this->messages)]['failed'] = true;
+        }
+    }
+
+    /**
+     * Keep the conversation in the session after every request, so it survives
+     * reloads and navigating around the panel.
+     */
+    public function dehydrate(): void
+    {
+        session()->put($this->sessionKey(), $this->getState());
     }
 
     public function plugin(): AiPrompterPlugin
@@ -172,9 +195,48 @@ class Prompter extends Component
         $this->context = array_values($this->context);
     }
 
+    /**
+     * Clears the conversation, keeping a copy that can be restored with "Undo".
+     */
     public function newConversation(): void
     {
-        $this->reset('messages', 'context', 'prompt', 'pendingPrompt');
+        if ($this->pendingPrompt !== null) {
+            return;
+        }
+
+        if ($this->messages === []) {
+            $this->reset('context', 'prompt');
+
+            return;
+        }
+
+        session()->put($this->sessionKey('previous'), $this->getState());
+
+        $this->reset('messages', 'context', 'prompt', 'scope');
+
+        Notification::make()
+            ->title(__('filament-ai-prompter::prompter.conversation_cleared'))
+            ->actions([
+                Action::make('undo')
+                    ->label(__('filament-ai-prompter::prompter.undo'))
+                    ->link()
+                    ->dispatch(static::RESTORE_EVENT)
+                    ->close(),
+            ])
+            ->duration(8000)
+            ->send();
+    }
+
+    #[On(self::RESTORE_EVENT)]
+    public function restoreConversation(): void
+    {
+        $previous = session()->pull($this->sessionKey('previous'));
+
+        if (! is_array($previous) || $this->pendingPrompt !== null) {
+            return;
+        }
+
+        $this->restoreState($previous);
     }
 
     /**
@@ -185,6 +247,39 @@ class Prompter extends Component
         return collect($this->plugin()->getContextRegistry()->available())
             ->mapWithKeys(fn ($provider, string $key): array => [$key => $provider->getLabel()])
             ->all();
+    }
+
+    protected function sessionKey(string $suffix = 'current'): string
+    {
+        $panel = Filament::getCurrentOrDefaultPanel()?->getId() ?? 'default';
+        $tenant = Filament::getTenant()?->getKey() ?? 'none';
+
+        return "owlwire-ai-prompter.{$panel}.{$tenant}.{$suffix}";
+    }
+
+    /**
+     * @return array{messages: array<int, mixed>, context: array<int, mixed>, scope: string|null}
+     */
+    protected function getState(): array
+    {
+        return [
+            'messages' => $this->messages,
+            'context' => $this->context,
+            'scope' => $this->scope,
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $state
+     */
+    protected function restoreState(array $state): void
+    {
+        $this->messages = array_values(array_filter(
+            (array) ($state['messages'] ?? []),
+            fn (mixed $message): bool => is_array($message) && isset($message['role'], $message['content']),
+        ));
+        $this->context = array_values((array) ($state['context'] ?? []));
+        $this->scope = is_string($state['scope'] ?? null) ? $state['scope'] : null;
     }
 
     protected function assistant(): Assistant
