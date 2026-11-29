@@ -20,9 +20,9 @@
             <button
                 type="button"
                 class="ow-prompter__new"
-                wire:click="newConversation"
+                wire:click="mountAction('newConversation')"
                 wire:loading.attr="disabled"
-                wire:target="send,generate,newConversation"
+                wire:target="send,generate,mountAction"
                 @disabled($pendingPrompt)
             >
                 <x-filament::icon icon="heroicon-m-plus" class="ow-icon" />
@@ -193,4 +193,5 @@
             @endforeach
         </div>
     @endif
+    <x-filament-actions::modals />
 </div>

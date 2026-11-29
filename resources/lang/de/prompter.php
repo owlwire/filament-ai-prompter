@@ -21,6 +21,11 @@ return [
     'add_context' => 'Kontext hinzufügen',
     'remove_context' => 'Kontext entfernen',
     'new_conversation' => 'Neuer Chat',
+    'confirm_new_conversation' => [
+        'heading' => 'Neuen Chat starten?',
+        'description' => 'Der aktuelle Chat wird gelöscht. Du kannst das danach einige Sekunden lang rückgängig machen.',
+        'submit' => 'Chat löschen',
+    ],
     'conversation_cleared' => 'Chat gelöscht',
     'undo' => 'Rückgängig',
     'send' => 'Senden',

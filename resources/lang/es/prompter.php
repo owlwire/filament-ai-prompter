@@ -21,6 +21,11 @@ return [
     'add_context' => 'Añadir contexto',
     'remove_context' => 'Quitar contexto',
     'new_conversation' => 'Nuevo chat',
+    'confirm_new_conversation' => [
+        'heading' => '¿Empezar un nuevo chat?',
+        'description' => 'La conversación actual se borrará. Podrás deshacerlo durante unos segundos.',
+        'submit' => 'Borrar conversación',
+    ],
     'conversation_cleared' => 'Conversación borrada',
     'undo' => 'Deshacer',
     'send' => 'Enviar',

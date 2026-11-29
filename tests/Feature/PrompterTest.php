@@ -148,6 +148,19 @@ it('marks a prompt interrupted by a reload as failed', function () {
         ->assertSet('pendingPrompt', null);
 });
 
+it('asks for confirmation before starting a new conversation', function () {
+    Prism::fake([TextResponseFake::make()->withText('Hi!')]);
+
+    Livewire::test(Prompter::class)
+        ->set('prompt', 'Hello')
+        ->call('send')
+        ->call('generate')
+        ->mountAction('newConversation')
+        ->assertActionMounted('newConversation')
+        ->assertMountedActionModalSee(__('filament-ai-prompter::prompter.confirm_new_conversation.heading'))
+        ->assertSet('messages.1.content', 'Hi!');
+});
+
 it('starts a new conversation that can be undone', function () {
     Prism::fake([TextResponseFake::make()->withText('Hi!')]);
 
@@ -155,7 +168,7 @@ it('starts a new conversation that can be undone', function () {
         ->set('prompt', 'Hello')
         ->call('send')
         ->call('generate')
-        ->call('newConversation')
+        ->callAction('newConversation')
         ->assertSet('messages', [])
         ->assertSet('context', [])
         ->assertNotified(__('filament-ai-prompter::prompter.conversation_cleared'));
@@ -170,7 +183,7 @@ it('starts a new conversation that can be undone', function () {
 
     // Undo only works once.
     $component
-        ->call('newConversation')
+        ->callAction('newConversation')
         ->dispatch(Prompter::RESTORE_EVENT)
         ->dispatch(Prompter::RESTORE_EVENT)
         ->assertSet('messages.1.content', 'Hi!');
@@ -180,7 +193,8 @@ it('does not clear the conversation while the assistant is answering', function 
     Livewire::test(Prompter::class)
         ->set('prompt', 'Hello')
         ->call('send')
-        ->call('newConversation')
+        ->assertActionDisabled('newConversation')
+        ->callAction('newConversation')
         ->assertSet('messages.0.content', 'Hello')
         ->assertSet('pendingPrompt', 'Hello');
 });

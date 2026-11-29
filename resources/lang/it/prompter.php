@@ -21,6 +21,11 @@ return [
     'add_context' => 'Aggiungi contesto',
     'remove_context' => 'Rimuovi contesto',
     'new_conversation' => 'Nuova chat',
+    'confirm_new_conversation' => [
+        'heading' => 'Iniziare una nuova chat?',
+        'description' => 'La conversazione attuale verrà cancellata. Potrai annullare per qualche secondo.',
+        'submit' => 'Cancella conversazione',
+    ],
     'conversation_cleared' => 'Chat cancellata',
     'undo' => 'Annulla',
     'send' => 'Invia',

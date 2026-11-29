@@ -21,6 +21,11 @@ return [
     'add_context' => 'Adicionar contexto',
     'remove_context' => 'Remover contexto',
     'new_conversation' => 'Nova conversa',
+    'confirm_new_conversation' => [
+        'heading' => 'Iniciar uma nova conversa?',
+        'description' => 'A conversa atual será apagada. Você pode desfazer por alguns segundos depois.',
+        'submit' => 'Apagar conversa',
+    ],
     'conversation_cleared' => 'Conversa apagada',
     'undo' => 'Desfazer',
     'send' => 'Enviar',

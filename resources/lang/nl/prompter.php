@@ -21,6 +21,11 @@ return [
     'add_context' => 'Context toevoegen',
     'remove_context' => 'Context verwijderen',
     'new_conversation' => 'Nieuwe chat',
+    'confirm_new_conversation' => [
+        'heading' => 'Nieuwe chat starten?',
+        'description' => 'Het huidige gesprek wordt gewist. Je kunt dit daarna een paar seconden ongedaan maken.',
+        'submit' => 'Gesprek wissen',
+    ],
     'conversation_cleared' => 'Chat gewist',
     'undo' => 'Ongedaan maken',
     'send' => 'Verzenden',

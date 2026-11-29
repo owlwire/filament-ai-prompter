@@ -21,6 +21,11 @@ return [
     'add_context' => 'Add context',
     'remove_context' => 'Remove context',
     'new_conversation' => 'New chat',
+    'confirm_new_conversation' => [
+        'heading' => 'Start a new chat?',
+        'description' => 'The current conversation will be cleared. You can undo this for a few seconds afterwards.',
+        'submit' => 'Clear conversation',
+    ],
     'conversation_cleared' => 'Conversation cleared',
     'undo' => 'Undo',
     'send' => 'Send',

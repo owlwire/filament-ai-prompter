@@ -9,7 +9,7 @@ Works with any business: the assistant learns what it can access from your panel
 - 🎯 Scope: focus the assistant on a resource (e.g. "Orders")
 - ⚡ Quick actions: one-click prompts for common questions
 - 🔐 Policies, tenancy and hidden attributes respected — sensitive data never leaves your app
-- 💾 The conversation survives page reloads; "New chat" can be undone
+- 💾 The conversation survives page reloads; "New chat" asks for confirmation and can be undone
 - 🌍 Bring your own API key, any provider
 - 🗣️ Translated into English, Spanish, French, German, Italian, Dutch and Portuguese (pt_PT, pt_BR). The assistant always replies in the user's language.
 

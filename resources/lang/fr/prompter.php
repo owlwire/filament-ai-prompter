@@ -21,6 +21,11 @@ return [
     'add_context' => 'Ajouter du contexte',
     'remove_context' => 'Retirer le contexte',
     'new_conversation' => 'Nouvelle discussion',
+    'confirm_new_conversation' => [
+        'heading' => 'Commencer une nouvelle discussion ?',
+        'description' => 'La discussion actuelle sera effacée. Vous pourrez annuler pendant quelques secondes.',
+        'submit' => 'Effacer la discussion',
+    ],
     'conversation_cleared' => 'Discussion effacée',
     'undo' => 'Annuler',
     'send' => 'Envoyer',

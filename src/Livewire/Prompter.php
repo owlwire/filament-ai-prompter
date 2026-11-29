@@ -3,8 +3,12 @@
 namespace Owlwire\FilamentAiPrompter\Livewire;
 
 use Filament\Actions\Action;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
 use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
+use Filament\Schemas\Concerns\InteractsWithSchemas;
+use Filament\Schemas\Contracts\HasSchemas;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
@@ -16,8 +20,11 @@ use Owlwire\FilamentAiPrompter\Pages\AiAssistant;
 use Owlwire\FilamentAiPrompter\Support\Assistant;
 use Throwable;
 
-class Prompter extends Component
+class Prompter extends Component implements HasActions, HasSchemas
 {
+    use InteractsWithActions;
+    use InteractsWithSchemas;
+
     public string $prompt = '';
 
     public ?string $scope = null;
@@ -43,6 +50,8 @@ class Prompter extends Component
     public ?string $pendingPrompt = null;
 
     public const RESTORE_EVENT = 'owlwire-ai-prompter::restore-conversation';
+
+    public const UNDO_SECONDS = 8;
 
     public function mount(): void
     {
@@ -196,9 +205,24 @@ class Prompter extends Component
     }
 
     /**
-     * Clears the conversation, keeping a copy that can be restored with "Undo".
+     * "New chat": asks for confirmation, then clears the conversation. A copy
+     * is kept so it can be restored with "Undo" for a few seconds.
      */
-    public function newConversation(): void
+    public function newConversationAction(): Action
+    {
+        return Action::make('newConversation')
+            ->label(__('filament-ai-prompter::prompter.new_conversation'))
+            ->requiresConfirmation()
+            ->modalIcon('heroicon-o-chat-bubble-left-right')
+            ->modalHeading(__('filament-ai-prompter::prompter.confirm_new_conversation.heading'))
+            ->modalDescription(__('filament-ai-prompter::prompter.confirm_new_conversation.description'))
+            ->modalSubmitActionLabel(__('filament-ai-prompter::prompter.confirm_new_conversation.submit'))
+            ->color('danger')
+            ->disabled(fn (): bool => $this->pendingPrompt !== null)
+            ->action(fn () => $this->clearConversation());
+    }
+
+    protected function clearConversation(): void
     {
         if ($this->pendingPrompt !== null) {
             return;
@@ -223,7 +247,7 @@ class Prompter extends Component
                     ->dispatch(static::RESTORE_EVENT)
                     ->close(),
             ])
-            ->duration(8000)
+            ->duration(static::UNDO_SECONDS * 1000)
             ->send();
     }
 
