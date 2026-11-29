@@ -31,4 +31,4 @@ jobs:
         run: vendor/bin/pest
 
       - name: Static analysis
-        run: vendor/bin/phpstan analyse --no-progress
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G

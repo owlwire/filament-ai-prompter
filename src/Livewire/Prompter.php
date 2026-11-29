@@ -127,7 +127,7 @@ class Prompter extends Component implements HasActions, HasSchemas
             foreach ($this->assistant()->stream($prompt, $this->history($history), $this->contextItems(), $this->scope) as $chunk) {
                 $answer .= $chunk;
 
-                $this->stream(content: e($chunk), name: 'answer');
+                $this->stream(to: 'answer', content: e($chunk));
             }
 
             $this->messages[] = ['role' => 'assistant', 'content' => $answer];
