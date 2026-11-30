@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="art/cover-dark.png">
-    <img alt="Owlwire AI Prompter for Filament" src="art/cover-light.png">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/owlwire/filament-ai-prompter/main/art/cover-dark.png">
+    <img alt="Owlwire AI Prompter for Filament" src="https://raw.githubusercontent.com/owlwire/filament-ai-prompter/main/art/cover-light.png">
   </picture>
 </p>
 
@@ -28,13 +28,13 @@ Works with any business: the assistant learns what it can access from your panel
 ## Screenshots
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="art/screenshot-orders-dark.png">
-  <img alt="Summarising recent orders with a quick action" src="art/screenshot-orders-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/owlwire/filament-ai-prompter/main/art/screenshot-orders-dark.png">
+  <img alt="Summarising recent orders with a quick action" src="https://raw.githubusercontent.com/owlwire/filament-ai-prompter/main/art/screenshot-orders-light.png">
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="art/screenshot-mention-dark.png">
-  <img alt="Mentioning an order with @ and drafting an email to the customer" src="art/screenshot-mention-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/owlwire/filament-ai-prompter/main/art/screenshot-mention-dark.png">
+  <img alt="Mentioning an order with @ and drafting an email to the customer" src="https://raw.githubusercontent.com/owlwire/filament-ai-prompter/main/art/screenshot-mention-light.png">
 </picture>
 
 > **Filament AI Prompter Pro** is coming soon, with saved chat history, an Agent mode that can create and edit records, file and image attachments, a global `⌘K` assistant and usage limits.
