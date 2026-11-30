@@ -81,6 +81,7 @@ abstract class TestCase extends Orchestra
             $table->string('email')->nullable();
             $table->string('iban')->nullable();
             $table->text('internal_notes')->nullable();
+            $table->foreignId('referrer_id')->nullable();
             $table->timestamps();
         });
     }

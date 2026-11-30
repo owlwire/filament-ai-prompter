@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="art/cover-dark.png">
+    <img alt="Owlwire AI Prompter for Filament" src="art/cover-light.png">
+  </picture>
+</p>
+
 # Filament AI Prompter
 
 An AI assistant for your [Filament](https://filamentphp.com) panel. Ask questions about your data in plain language, mention records with `@`, and get answers streamed live, using **any AI provider** (Anthropic, OpenAI, Gemini, Mistral, Ollama, …) via [Prism](https://prismphp.com).
@@ -12,6 +19,18 @@ Works with any business: the assistant learns what it can access from your panel
 - 💾 The conversation survives page reloads; "New chat" asks for confirmation and can be undone
 - 🌍 Bring your own API key, any provider
 - 🗣️ Translated into English, Spanish, French, German, Italian, Dutch and Portuguese (pt_PT, pt_BR). The assistant always replies in the user's language.
+
+## Screenshots
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="art/screenshot-orders-dark.png">
+  <img alt="Summarising recent orders with a quick action" src="art/screenshot-orders-light.png">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="art/screenshot-mention-dark.png">
+  <img alt="Mentioning an order with @ and drafting an email to the customer" src="art/screenshot-mention-light.png">
+</picture>
 
 > Need the **Agent mode** (create/edit records, run actions), file & image attachments, saved conversations, a global `⌘K` assistant or usage limits? Check out **Filament AI Prompter Pro**.
 

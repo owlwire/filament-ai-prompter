@@ -204,3 +204,14 @@ it('denies access when not authorized', function () {
 
     $this->get(AiAssistant::getUrl())->assertForbidden();
 });
+
+it('keeps line breaks in answers', function () {
+    session()->put('owlwire-ai-prompter.admin.none.current', [
+        'messages' => [
+            ['role' => 'user', 'content' => 'Sign off'],
+            ['role' => 'assistant', 'content' => "Warm regards,\nBean & Co."],
+        ],
+    ]);
+
+    Livewire::test(Prompter::class)->assertSeeHtml("Warm regards,<br>\nBean &amp; Co.");
+});

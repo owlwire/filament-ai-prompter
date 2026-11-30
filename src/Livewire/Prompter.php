@@ -57,8 +57,24 @@ class Prompter extends Component implements HasActions, HasSchemas
     {
         abort_unless($this->plugin()->isAuthorized(), 403);
 
-        $this->restoreState(session()->get($this->sessionKey(), []));
+        $this->restoreState($this->loadState());
 
+        $this->markInterruptedPrompt();
+    }
+
+    /**
+     * Load the conversation shown when the page opens. Override to load it
+     * from somewhere else.
+     *
+     * @return array<string, mixed>
+     */
+    protected function loadState(): array
+    {
+        return (array) session()->get($this->sessionKey(), []);
+    }
+
+    protected function markInterruptedPrompt(): void
+    {
         // A reload while the assistant was answering leaves an unanswered prompt.
         $last = end($this->messages);
 
@@ -72,6 +88,14 @@ class Prompter extends Component implements HasActions, HasSchemas
      * reloads and navigating around the panel.
      */
     public function dehydrate(): void
+    {
+        $this->persist();
+    }
+
+    /**
+     * Store the current conversation. Override to persist elsewhere.
+     */
+    protected function persist(): void
     {
         session()->put($this->sessionKey(), $this->getState());
     }
@@ -332,10 +356,27 @@ class Prompter extends Component implements HasActions, HasSchemas
         return array_map(fn (array $item): ContextItem => ContextItem::fromArray($item), $this->context);
     }
 
+    protected function view(): string
+    {
+        return 'filament-ai-prompter::livewire.prompter';
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function viewData(): array
+    {
+        return [];
+    }
+
     public function render(): View
     {
-        return view('filament-ai-prompter::livewire.prompter', [
+        /** @var view-string $view */
+        $view = $this->view();
+
+        return view($view, [
             'plugin' => $this->plugin(),
+            ...$this->viewData(),
         ]);
     }
 }

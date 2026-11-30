@@ -1,3 +1,3 @@
 <x-filament-panels::page>
-    @livewire('owlwire-ai-prompter')
+    @livewire(\Owlwire\FilamentAiPrompter\Pages\AiAssistant::plugin()->getComponent())
 </x-filament-panels::page>

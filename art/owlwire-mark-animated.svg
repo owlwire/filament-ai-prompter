@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 8 100 102">
+<style>
+  path { stroke: #111; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 3s cubic-bezier(.65,0,.35,1) .2s forwards; }
+  @media (prefers-color-scheme: dark) { path { stroke: #fff; } }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+</style>
+<path pathLength="1" d="M60 57 C55 43 32 34 26 14 C18 30 14 58 20 80 C26 98 44 106 60 106 C76 106 94 98 100 80 C106 58 102 30 94 14 C88 34 65 43 60 57 C55.95 63.75 53.25 72 45 72 C36.75 72 30 65.25 30 57 C30 48.75 36.75 42 45 42 C53.25 42 55.95 50.25 60 57 C64.05 63.75 66.75 72 75 72 C83.25 72 90 65.25 90 57 C90 48.75 83.25 42 75 42 C66.75 42 64.05 50.25 60 57 L56.5 67 L60 81 L63.5 67 Z" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+</svg>

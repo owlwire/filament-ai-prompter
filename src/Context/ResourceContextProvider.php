@@ -2,9 +2,12 @@
 
 namespace Owlwire\FilamentAiPrompter\Context;
 
+use Filament\Facades\Filament;
 use Filament\Resources\Resource;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
@@ -112,6 +115,7 @@ class ResourceContextProvider implements ContextProvider
         $model = $query->getModel();
         $total = (clone $query)->count();
 
+        /** @var Collection<int, Model> $records */
         $records = $query
             ->when(
                 $model->usesTimestamps(),
@@ -119,7 +123,13 @@ class ResourceContextProvider implements ContextProvider
                 fn (Builder $query) => $query->orderByDesc($model->getQualifiedKeyName()),
             )
             ->limit($limit)
-            ->get()
+            ->get();
+
+        if ($records->isNotEmpty() && ($relations = array_values($this->getBelongsToRelations($records->first())))) {
+            $records->loadMissing($relations);
+        }
+
+        $records = $records
             ->filter(fn (Model $record): bool => $this->resource::canView($record))
             ->map(fn (Model $record): array => $this->serializeRecord($record))
             ->values()
@@ -198,7 +208,81 @@ class ResourceContextProvider implements ContextProvider
      */
     protected function serializeRecord(Model $record): array
     {
-        return Arr::except($record->attributesToArray(), $this->hiddenAttributes);
+        return [
+            ...Arr::except($record->attributesToArray(), $this->hiddenAttributes),
+            ...$this->getRelatedTitles($record),
+        ];
+    }
+
+    /**
+     * Name the records a "belongs to" relation points at (e.g. an order's
+     * customer), so the assistant doesn't only see a bare foreign key. Only
+     * records the user may view through their own Filament resource are named.
+     *
+     * @return array<string, string>
+     */
+    protected function getRelatedTitles(Model $record): array
+    {
+        $titles = [];
+
+        foreach ($this->getBelongsToRelations($record) as $foreignKey => $relation) {
+            if ($record->getAttribute($foreignKey) === null) {
+                continue;
+            }
+
+            $related = $record->getRelationValue($relation);
+
+            if (! $related instanceof Model) {
+                continue;
+            }
+
+            $resource = Filament::getModelResource($related);
+
+            if (! $resource || ! $resource::canView($related)) {
+                continue;
+            }
+
+            $title = $resource::getRecordTitle($related);
+
+            $titles[Str::snake($relation)] = filled($title) ? strip_tags((string) $title) : "#{$related->getKey()}";
+        }
+
+        return $titles;
+    }
+
+    /**
+     * Foreign key => relation name, for "*_id" attributes backed by a
+     * BelongsTo relation method.
+     *
+     * @return array<string, string>
+     */
+    protected function getBelongsToRelations(Model $model): array
+    {
+        $relations = [];
+
+        foreach (array_keys($model->getAttributes()) as $attribute) {
+            if (! str_ends_with($attribute, '_id') || in_array($attribute, $this->hiddenAttributes, true)) {
+                continue;
+            }
+
+            $relation = Str::camel(Str::beforeLast($attribute, '_id'));
+
+            if (! method_exists($model, $relation)) {
+                continue;
+            }
+
+            try {
+                $instance = $model->{$relation}();
+            } catch (\Throwable) {
+                continue;
+            }
+
+            if ($instance instanceof BelongsTo && $instance->getForeignKeyName() === $attribute) {
+                $relations[$attribute] = $relation;
+            }
+        }
+
+        return $relations;
     }
 
     protected function encode(mixed $data): string

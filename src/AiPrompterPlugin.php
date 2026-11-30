@@ -14,6 +14,7 @@ use Owlwire\FilamentAiPrompter\Context\ContextProvider;
 use Owlwire\FilamentAiPrompter\Context\ContextRegistry;
 use Owlwire\FilamentAiPrompter\Context\ResourceContextProvider;
 use Owlwire\FilamentAiPrompter\Enums\Mode;
+use Owlwire\FilamentAiPrompter\Livewire\Prompter;
 use Owlwire\FilamentAiPrompter\Pages\AiAssistant;
 use UnitEnum;
 
@@ -79,6 +80,11 @@ class AiPrompterPlugin implements Plugin
 
     protected ?string $slug = null;
 
+    /**
+     * @var class-string<Prompter>
+     */
+    protected string $component = Prompter::class;
+
     public static function make(): static
     {
         return app(static::class);
@@ -107,6 +113,27 @@ class AiPrompterPlugin implements Plugin
     public function boot(Panel $panel): void
     {
         //
+    }
+
+    /**
+     * Swap the Livewire component that renders the assistant. Used by
+     * extensions (such as Owlwire AI Prompter Pro) to add features.
+     *
+     * @param  class-string<Prompter>  $component
+     */
+    public function component(string $component): static
+    {
+        $this->component = $component;
+
+        return $this;
+    }
+
+    /**
+     * @return class-string<Prompter>
+     */
+    public function getComponent(): string
+    {
+        return $this->component;
     }
 
     // ---------------------------------------------------------------------

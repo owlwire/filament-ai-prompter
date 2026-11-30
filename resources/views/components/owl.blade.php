@@ -1,9 +1,3 @@
-<svg {{ $attributes->merge(['viewBox' => '0 0 32 32', 'fill' => 'none', 'xmlns' => 'http://www.w3.org/2000/svg', 'aria-hidden' => 'true']) }}>
-    <path d="M6 9 4 4l6 3a13 13 0 0 1 12 0l6-3-2 5c1.3 1.9 2 4.2 2 6.6V20c0 6-5.4 9-12 9S4 26 4 20v-4.4C4 13.2 4.7 10.9 6 9Z" fill="currentColor" opacity=".18"/>
-    <path d="M6 9 4 4l6 3a13 13 0 0 1 12 0l6-3-2 5c1.3 1.9 2 4.2 2 6.6V20c0 6-5.4 9-12 9S4 26 4 20v-4.4C4 13.2 4.7 10.9 6 9Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-    <circle cx="11" cy="15" r="3.5" stroke="currentColor" stroke-width="2"/>
-    <circle cx="21" cy="15" r="3.5" stroke="currentColor" stroke-width="2"/>
-    <circle cx="11" cy="15" r="1.2" fill="currentColor"/>
-    <circle cx="21" cy="15" r="1.2" fill="currentColor"/>
-    <path d="m14.5 20 1.5 2 1.5-2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<svg {{ $attributes->merge(['viewBox' => '10 8 100 102', 'fill' => 'none', 'xmlns' => 'http://www.w3.org/2000/svg', 'aria-hidden' => 'true']) }}>
+    <path d="M60 57 C55 43 32 34 26 14 C18 30 14 58 20 80 C26 98 44 106 60 106 C76 106 94 98 100 80 C106 58 102 30 94 14 C88 34 65 43 60 57 C55.95 63.75 53.25 72 45 72 C36.75 72 30 65.25 30 57 C30 48.75 36.75 42 45 42 C53.25 42 55.95 50.25 60 57 C64.05 63.75 66.75 72 75 72 C83.25 72 90 65.25 90 57 C90 48.75 83.25 42 75 42 C66.75 42 64.05 50.25 60 57 L56.5 67 L60 81 L63.5 67 Z" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

@@ -68,3 +68,22 @@ it('describes a resource scope', function () {
         ->toContain('Acme Coffee')
         ->not->toContain('Top Secret Ltd');
 });
+
+it('names related records instead of only sending their ids', function () {
+    $referred = Customer::query()->create(['name' => 'Bean Bar', 'referrer_id' => $this->acme->id]);
+
+    $resolved = $this->registry->get('customer')->resolve((string) $referred->id);
+
+    expect($resolved)->toContain('"referrer": "Acme Coffee"');
+});
+
+it('does not name related records the user cannot view', function () {
+    $secret = Customer::query()->where('name', 'Top Secret Ltd')->first();
+    $referred = Customer::query()->create(['name' => 'Bean Bar', 'referrer_id' => $secret->id]);
+
+    $resolved = $this->registry->get('customer')->resolve((string) $referred->id);
+    $scope = $this->registry->get('customer')->describeScope(10);
+
+    expect($resolved)->not->toContain('Top Secret')
+        ->and($scope)->toContain('Bean Bar')->not->toContain('"referrer": "Top Secret Ltd"');
+});
