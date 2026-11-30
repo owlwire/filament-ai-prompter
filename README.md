@@ -7,6 +7,11 @@
 
 # Filament AI Prompter
 
+[![Latest version](https://img.shields.io/packagist/v/owlwire/filament-ai-prompter.svg?style=flat-square)](https://packagist.org/packages/owlwire/filament-ai-prompter)
+[![Tests](https://img.shields.io/github/actions/workflow/status/owlwire/filament-ai-prompter/tests.yml?branch=main&label=tests&style=flat-square)](https://github.com/owlwire/filament-ai-prompter/actions/workflows/tests.yml)
+[![Total downloads](https://img.shields.io/packagist/dt/owlwire/filament-ai-prompter.svg?style=flat-square)](https://packagist.org/packages/owlwire/filament-ai-prompter)
+[![License](https://img.shields.io/packagist/l/owlwire/filament-ai-prompter.svg?style=flat-square)](LICENSE.md)
+
 An AI assistant for your [Filament](https://filamentphp.com) panel. Ask questions about your data in plain language, mention records with `@`, and get answers streamed live, using **any AI provider** (Anthropic, OpenAI, Gemini, Mistral, Ollama, …) via [Prism](https://prismphp.com).
 
 Works with any business: the assistant learns what it can access from your panel's resources and **always respects your policies and tenancy**.
@@ -32,7 +37,7 @@ Works with any business: the assistant learns what it can access from your panel
   <img alt="Mentioning an order with @ and drafting an email to the customer" src="art/screenshot-mention-light.png">
 </picture>
 
-> Need the **Agent mode** (create/edit records, run actions), file & image attachments, saved conversations, a global `⌘K` assistant or usage limits? Check out **Filament AI Prompter Pro**.
+> **Filament AI Prompter Pro** is coming soon, with saved chat history, an Agent mode that can create and edit records, file and image attachments, a global `⌘K` assistant and usage limits.
 
 ## Requirements
 
@@ -164,7 +169,12 @@ AiPrompterPlugin::make()->contextProviders([KnowledgeBaseContext::class]);
 
 - Records are fetched through each resource's `getEloquentQuery()` and filtered by `canViewAny()` / `canView()`, so users only ever send data they can already see.
 - Model `$hidden` attributes and `hidden_attributes` are never sent.
+- Related records are named (for example an order's customer) only when the user can view them through their own resource.
 - Data is sent directly from your server to the provider you configure, with your own API key. Nothing goes through Owlwire.
+
+### Where the conversation is kept
+
+The current conversation is stored in the Laravel session, per panel and tenant. With the `cookie` session driver a long conversation can exceed the browser's 4 KB cookie limit, so use the `database`, `redis` or `file` driver (Laravel's default is `database`).
 
 ## Testing
 
@@ -172,6 +182,14 @@ AiPrompterPlugin::make()->contextProviders([KnowledgeBaseContext::class]);
 composer test
 composer analyse
 ```
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Security
+
+Please report security vulnerabilities privately. See [SECURITY.md](SECURITY.md).
 
 ## License
 

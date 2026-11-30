@@ -4,10 +4,15 @@ All notable changes to `filament-ai-prompter` will be documented in this file.
 
 ## Unreleased
 
-- Initial release: AI assistant page, streaming answers, `@` mentions for Filament resources, resource scope, quick actions, any Prism provider.
-- Conversation persisted in the session (per panel and tenant); "New chat" asks for confirmation, then shows an Undo notification for 8 seconds.
-- Translations: es, fr, de, it, nl, pt_BR.
-- Context names related records ("belongs to" relations such as an order's customer) when the user can view them, instead of only sending the foreign key.
-- Line breaks in answers are kept; horizontal rules and quotes are styled.
-- `AiPrompterPlugin::component()` lets extensions swap the Livewire component.
-- New Owlwire one-line owl icon.
+## v1.0.0 - 2026-11-30
+
+First release.
+
+- AI Assistant page with streaming answers and Markdown rendering, using any [Prism](https://prismphp.com) provider with your own API key.
+- `@` mentions to attach records from your Filament resources, and a scope selector to focus on one resource.
+- Records are read through each resource's query and policies; `$hidden` attributes and `hidden_attributes` are never sent. Related records ("belongs to") are named only when the user can view them.
+- Quick actions: one-click prompts with an optional scope.
+- The conversation survives page reloads (stored in the session, per panel and tenant). "New chat" asks for confirmation, then offers Undo for 8 seconds.
+- Translations: en, es, fr, de, it, nl, pt_PT, pt_BR. The assistant replies in the user's language.
+- Supports Filament 4 and 5 on PHP 8.2+.
+- `AiPrompterPlugin::component()` and hooks on the `Prompter` component let packages extend it.

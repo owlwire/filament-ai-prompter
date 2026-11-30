@@ -1,0 +1,54 @@
+name: Bug report
+description: Something doesn't work as documented.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The smallest setup that shows the problem, including the plugin configuration.
+      placeholder: |
+        1. Register AiPrompterPlugin::make()->...
+        2. Open the AI Assistant page
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: plugin
+    attributes:
+      label: Plugin version
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: filament
+    attributes:
+      label: Filament version
+      placeholder: 5.12.1
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: PHP and Laravel versions
+      placeholder: PHP 8.4, Laravel 13
+    validations:
+      required: true
+  - type: input
+    id: provider
+    attributes:
+      label: AI provider and model
+      placeholder: anthropic, claude-sonnet-5-5
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error message or logs
+      description: Remove API keys and personal data before pasting.
+      render: shell
