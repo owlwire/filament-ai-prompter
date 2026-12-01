@@ -16,8 +16,11 @@ use Livewire\Attributes\Renderless;
 use Livewire\Component;
 use Owlwire\FilamentAiPrompter\AiPrompterPlugin;
 use Owlwire\FilamentAiPrompter\Context\ContextItem;
+use Owlwire\FilamentAiPrompter\Events\AnswerFailed;
+use Owlwire\FilamentAiPrompter\Events\AnswerGenerated;
 use Owlwire\FilamentAiPrompter\Pages\AiAssistant;
 use Owlwire\FilamentAiPrompter\Support\Assistant;
+use Prism\Prism\ValueObjects\Usage;
 use Throwable;
 
 class Prompter extends Component implements HasActions, HasSchemas
@@ -118,6 +121,11 @@ class Prompter extends Component implements HasActions, HasSchemas
             return;
         }
 
+        // The prompt stays in the box when it's refused, so nothing is lost.
+        if (! $this->beforeSend($prompt)) {
+            return;
+        }
+
         $this->messages[] = [
             'role' => 'user',
             'content' => $prompt,
@@ -147,14 +155,16 @@ class Prompter extends Component implements HasActions, HasSchemas
 
         try {
             $answer = '';
+            $assistant = $this->assistant();
 
-            foreach ($this->assistant()->stream($prompt, $this->history($history), $this->contextItems(), $this->scope) as $chunk) {
+            foreach ($assistant->stream($prompt, $this->history($history), $this->contextItems(), $this->scope) as $chunk) {
                 $answer .= $chunk;
 
                 $this->stream(to: 'answer', content: e($chunk));
             }
 
             $this->messages[] = ['role' => 'assistant', 'content' => $answer];
+            $usage = $assistant->getUsage();
         } catch (Throwable $exception) {
             report($exception);
 
@@ -165,9 +175,66 @@ class Prompter extends Component implements HasActions, HasSchemas
                 ->title(__('filament-ai-prompter::prompter.errors.failed'))
                 ->body(config('app.debug') ? $exception->getMessage() : null)
                 ->send();
+
+            $this->afterFailure($prompt, $exception);
+
+            return;
         } finally {
             $this->pendingPrompt = null;
         }
+
+        // Outside the try block: a failing listener must not mark the answer as failed.
+        $this->afterAnswer($prompt, $answer, $usage);
+    }
+
+    /**
+     * Runs before a prompt is accepted. Return false to refuse it, for
+     * example when a usage limit is reached (and tell the user why).
+     */
+    protected function beforeSend(string $prompt): bool
+    {
+        return true;
+    }
+
+    /**
+     * Runs after the assistant answered.
+     */
+    protected function afterAnswer(string $prompt, string $answer, ?Usage $usage): void
+    {
+        $plugin = $this->plugin();
+
+        AnswerGenerated::dispatch(
+            Filament::auth()->user(),
+            Filament::getCurrentOrDefaultPanel()?->getId() ?? 'default',
+            Filament::getTenant(),
+            $plugin->getProvider(),
+            $plugin->getModel(),
+            $prompt,
+            $answer,
+            $this->contextItems(),
+            $this->scope,
+            $usage,
+        );
+    }
+
+    /**
+     * Runs when the AI provider failed to answer.
+     */
+    protected function afterFailure(string $prompt, Throwable $exception): void
+    {
+        $plugin = $this->plugin();
+
+        AnswerFailed::dispatch(
+            Filament::auth()->user(),
+            Filament::getCurrentOrDefaultPanel()?->getId() ?? 'default',
+            Filament::getTenant(),
+            $plugin->getProvider(),
+            $plugin->getModel(),
+            $prompt,
+            $this->contextItems(),
+            $this->scope,
+            $exception,
+        );
     }
 
     public function runQuickAction(string $name): void

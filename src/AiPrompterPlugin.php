@@ -369,7 +369,7 @@ class AiPrompterPlugin implements Plugin
      */
     public function excludeResources(array $resources): static
     {
-        $this->excludedResources = $resources;
+        $this->excludedResources = array_values(array_unique([...$this->excludedResources, ...$resources]));
 
         return $this;
     }

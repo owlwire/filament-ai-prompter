@@ -8,10 +8,12 @@ use Owlwire\FilamentAiPrompter\AiPrompterPlugin;
 use Owlwire\FilamentAiPrompter\Context\ContextItem;
 use Owlwire\FilamentAiPrompter\Context\ContextRegistry;
 use Prism\Prism\Facades\Prism;
+use Prism\Prism\Streaming\Events\StreamEndEvent;
 use Prism\Prism\Streaming\Events\TextDeltaEvent;
 use Prism\Prism\Text\PendingRequest;
 use Prism\Prism\ValueObjects\Messages\AssistantMessage;
 use Prism\Prism\ValueObjects\Messages\UserMessage;
+use Prism\Prism\ValueObjects\Usage;
 
 /**
  * Builds the request sent to the AI provider from the conversation state.
@@ -19,6 +21,8 @@ use Prism\Prism\ValueObjects\Messages\UserMessage;
 class Assistant
 {
     protected ContextRegistry $registry;
+
+    protected ?Usage $usage = null;
 
     public function __construct(protected AiPrompterPlugin $plugin)
     {
@@ -34,9 +38,15 @@ class Assistant
      */
     public function stream(string $prompt, array $history = [], array $context = [], ?string $scope = null): Generator
     {
+        $this->usage = null;
+
         foreach ($this->request($prompt, $history, $context, $scope)->asStream() as $event) {
             if ($event instanceof TextDeltaEvent) {
                 yield $event->delta;
+            }
+
+            if ($event instanceof StreamEndEvent) {
+                $this->usage = $event->usage;
             }
         }
     }
@@ -47,7 +57,19 @@ class Assistant
      */
     public function ask(string $prompt, array $history = [], array $context = [], ?string $scope = null): string
     {
-        return $this->request($prompt, $history, $context, $scope)->asText()->text;
+        $response = $this->request($prompt, $history, $context, $scope)->asText();
+
+        $this->usage = $response->usage;
+
+        return $response->text;
+    }
+
+    /**
+     * Tokens used by the last answer, when the provider reports them.
+     */
+    public function getUsage(): ?Usage
+    {
+        return $this->usage;
     }
 
     /**

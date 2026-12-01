@@ -1,14 +1,19 @@
 <?php
 
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\HtmlString;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
+use Owlwire\FilamentAiPrompter\AiPrompterPlugin;
+use Owlwire\FilamentAiPrompter\Events\AnswerFailed;
+use Owlwire\FilamentAiPrompter\Events\AnswerGenerated;
 use Owlwire\FilamentAiPrompter\Livewire\Prompter;
 use Owlwire\FilamentAiPrompter\Pages\AiAssistant;
 use Owlwire\FilamentAiPrompter\Tests\Fixtures\Customer;
 use Prism\Prism\Facades\Prism;
 use Prism\Prism\Testing\TextResponseFake;
 use Prism\Prism\Text\Request;
+use Prism\Prism\ValueObjects\Usage;
 
 beforeEach(function () {
     actingAsUser();
@@ -257,4 +262,70 @@ it('renders raw SVG as icon', function () {
     AiAssistant::plugin()->icon(new HtmlString('<svg data-test="brand"></svg>'));
 
     Livewire::test(Prompter::class)->assertSeeHtml('<svg data-test="brand"></svg>');
+});
+
+it('dispatches an event with the tokens used after each answer', function () {
+    Event::fake([AnswerGenerated::class]);
+
+    Prism::fake([
+        TextResponseFake::make()
+            ->withText('Two customers.')
+            ->withUsage(new Usage(120, 8)),
+    ]);
+
+    Livewire::test(Prompter::class)
+        ->set('prompt', 'How many customers?')
+        ->call('send')
+        ->call('generate');
+
+    Event::assertDispatched(
+        AnswerGenerated::class,
+        fn ($event): bool => $event->prompt === 'How many customers?'
+            && $event->answer === 'Two customers.'
+            && $event->usage?->promptTokens === 120
+            && $event->usage?->completionTokens === 8
+            && $event->provider === 'anthropic'
+            && $event->user?->is(auth()->user()),
+    );
+});
+
+it('dispatches an event when the provider fails', function () {
+    Event::fake([AnswerFailed::class]);
+
+    Prism::shouldReceive('text')->andThrow(new RuntimeException('API down'));
+
+    Livewire::test(Prompter::class)
+        ->set('prompt', 'Hello')
+        ->call('send')
+        ->call('generate');
+
+    Event::assertDispatched(
+        AnswerFailed::class,
+        fn ($event): bool => $event->prompt === 'Hello' && $event->exception->getMessage() === 'API down',
+    );
+});
+
+it('keeps the prompt when a subclass refuses to send it', function () {
+    $component = new class extends Prompter
+    {
+        protected function beforeSend(string $prompt): bool
+        {
+            return false;
+        }
+    };
+
+    Livewire::test($component::class)
+        ->set('prompt', 'Over the limit')
+        ->call('send')
+        ->assertSet('messages', [])
+        ->assertSet('pendingPrompt', null)
+        ->assertSet('prompt', 'Over the limit');
+});
+
+it('adds excluded resources instead of replacing them', function () {
+    $plugin = AiPrompterPlugin::make()
+        ->excludeResources(['A'])
+        ->excludeResources(['B', 'A']);
+
+    expect((fn () => $this->excludedResources)->call($plugin))->toBe(['A', 'B']);
 });
