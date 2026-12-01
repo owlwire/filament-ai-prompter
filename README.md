@@ -1,4 +1,4 @@
-<p align="center">
+<p align="center" class="filament-hidden">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/owlwire/filament-ai-prompter/main/art/cover-dark.png">
     <img alt="Owlwire AI Prompter for Filament" src="https://raw.githubusercontent.com/owlwire/filament-ai-prompter/main/art/cover-light.png">
