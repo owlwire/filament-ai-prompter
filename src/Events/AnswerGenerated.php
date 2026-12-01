@@ -17,6 +17,7 @@ class AnswerGenerated
 
     /**
      * @param  array<ContextItem>  $context
+     * @param  array<int, array{id: string, name: string, arguments: array<string, mixed>, success: bool|null, error: string|null}>  $toolCalls
      */
     public function __construct(
         public readonly ?Authenticatable $user,
@@ -29,5 +30,6 @@ class AnswerGenerated
         public readonly array $context,
         public readonly ?string $scope,
         public readonly ?Usage $usage,
+        public readonly array $toolCalls = [],
     ) {}
 }

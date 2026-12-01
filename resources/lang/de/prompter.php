@@ -35,4 +35,5 @@ return [
         'failed' => 'Der Assistent konnte nicht antworten. Bitte versuche es erneut.',
     ],
     'truncated' => 'Diese Antwort wurde gekürzt, weil sie die Längenbegrenzung erreicht hat. Bitte um eine Fortsetzung oder erhöhe maxTokens() im Plugin.',
+    'using_tool' => 'Verwende :tool…',
 ];

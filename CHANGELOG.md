@@ -4,6 +4,12 @@ All notable changes to `filament-ai-prompter` will be documented in this file.
 
 ## Unreleased
 
+## v1.3.0 - 2026-12-01
+
+- Tool activity: while the model calls a tool, the answer shows "Using …", and the tools used are listed under the answer.
+- `Assistant::onToolCall()` and `Assistant::getToolCalls()`; `AnswerGenerated` now carries `toolCalls`.
+- `toolLabel()` and `describeToolCall()` hooks on `Prompter`, so extensions can name their tools.
+
 ## v1.2.1 - 2026-12-01
 
 - Answers cut short by the length limit now show a notice, with how to get the rest.

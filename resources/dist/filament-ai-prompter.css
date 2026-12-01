@@ -181,3 +181,8 @@
     .ow-prompter__toolbar-end .ow-divider { display: none; }
     .ow-message--user .ow-message__body { max-width: 90%; }
 }
+
+/* Tools */
+.ow-message__activity { margin: 0 0 0.25rem; color: var(--ow-text-muted); font-size: 0.8125rem; font-style: italic; }
+.ow-message__activity:empty { display: none; }
+.ow-message__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; margin-top: 0.75rem !important; color: var(--ow-text-muted); }

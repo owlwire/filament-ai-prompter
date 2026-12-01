@@ -10,6 +10,7 @@ use Filament\Notifications\Notification;
 use Filament\Schemas\Concerns\InteractsWithSchemas;
 use Filament\Schemas\Contracts\HasSchemas;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Renderless;
@@ -35,7 +36,7 @@ class Prompter extends Component implements HasActions, HasSchemas
     public string $mode = 'ask';
 
     /**
-     * @var array<int, array{role: string, content: string, context?: array<int, string>, failed?: bool, truncated?: bool}>
+     * @var array<int, array{role: string, content: string, context?: array<int, string>, failed?: bool, truncated?: bool, tools?: array<int, string>}>
      */
     #[Locked]
     public array $messages = [];
@@ -155,7 +156,9 @@ class Prompter extends Component implements HasActions, HasSchemas
 
         try {
             $answer = '';
-            $assistant = $this->assistant();
+            $assistant = $this->assistant()->onToolCall(function (string $name, array $arguments): void {
+                $this->stream(to: 'activity', content: e($this->describeToolCall($name, $arguments)), replace: true);
+            });
 
             foreach ($assistant->stream($prompt, $this->history($history), $this->contextItems(), $this->scope) as $chunk) {
                 $answer .= $chunk;
@@ -163,10 +166,16 @@ class Prompter extends Component implements HasActions, HasSchemas
                 $this->stream(to: 'answer', content: e($chunk));
             }
 
+            $toolCalls = $assistant->getToolCalls();
+
             $this->messages[] = array_filter([
                 'role' => 'assistant',
                 'content' => $answer,
                 'truncated' => $assistant->wasTruncated() ?: null,
+                'tools' => array_values(array_unique(array_map(
+                    fn (array $call): string => $this->toolLabel($call['name']),
+                    $toolCalls,
+                ))) ?: null,
             ], fn (mixed $value): bool => $value !== null);
             $usage = $assistant->getUsage();
         } catch (Throwable $exception) {
@@ -188,7 +197,7 @@ class Prompter extends Component implements HasActions, HasSchemas
         }
 
         // Outside the try block: a failing listener must not mark the answer as failed.
-        $this->afterAnswer($prompt, $answer, $usage);
+        $this->afterAnswer($prompt, $answer, $usage, $toolCalls);
     }
 
     /**
@@ -203,7 +212,10 @@ class Prompter extends Component implements HasActions, HasSchemas
     /**
      * Runs after the assistant answered.
      */
-    protected function afterAnswer(string $prompt, string $answer, ?Usage $usage): void
+    /**
+     * @param  array<int, array{id: string, name: string, arguments: array<string, mixed>, success: bool|null, error: string|null}>  $toolCalls
+     */
+    protected function afterAnswer(string $prompt, string $answer, ?Usage $usage, array $toolCalls = []): void
     {
         $plugin = $this->plugin();
 
@@ -218,7 +230,24 @@ class Prompter extends Component implements HasActions, HasSchemas
             $this->contextItems(),
             $this->scope,
             $usage,
+            $toolCalls,
         );
+    }
+
+    /**
+     * A human name for a tool, shown while it runs and under the answer.
+     */
+    protected function toolLabel(string $name): string
+    {
+        return Str::headline($name);
+    }
+
+    /**
+     * @param  array<string, mixed>  $arguments
+     */
+    protected function describeToolCall(string $name, array $arguments): string
+    {
+        return __('filament-ai-prompter::prompter.using_tool', ['tool' => $this->toolLabel($name)]);
     }
 
     /**
