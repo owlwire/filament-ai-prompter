@@ -4,6 +4,10 @@ All notable changes to `filament-ai-prompter` will be documented in this file.
 
 ## Unreleased
 
+## v1.1.0 - 2026-12-01
+
+- `icon()` and `avatar()` replace the Owlwire owl with your own icon: an icon name from any Blade Icons set, an image URL or path, raw SVG, or a closure (for example a logo per tenant).
+
 ## v1.0.0 - 2026-11-30
 
 First release.

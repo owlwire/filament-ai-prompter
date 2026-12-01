@@ -10,6 +10,7 @@ use Filament\Panel;
 use Filament\Resources\Resource;
 use Filament\Support\Concerns\EvaluatesClosures;
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Contracts\Support\Htmlable;
 use Owlwire\FilamentAiPrompter\Context\ContextProvider;
 use Owlwire\FilamentAiPrompter\Context\ContextRegistry;
 use Owlwire\FilamentAiPrompter\Context\ResourceContextProvider;
@@ -35,6 +36,10 @@ class AiPrompterPlugin implements Plugin
     protected string|Closure|null $greeting = null;
 
     protected string|Closure|null $placeholder = null;
+
+    protected string|Htmlable|Closure|null $icon = null;
+
+    protected string|Htmlable|Closure|null $avatar = null;
 
     /**
      * @var array<class-string<resource>>|Closure|null
@@ -229,6 +234,43 @@ class AiPrompterPlugin implements Plugin
         $this->placeholder = $placeholder;
 
         return $this;
+    }
+
+    /**
+     * The assistant's icon, shown next to the greeting and, unless avatar()
+     * is set, next to every answer. Accepts an icon name (any Blade Icons set,
+     * e.g. "heroicon-o-sparkles"), an image URL or path, or raw HTML/SVG.
+     * Defaults to the Owlwire owl.
+     */
+    public function icon(string|Htmlable|Closure|null $icon): static
+    {
+        $this->icon = $icon;
+
+        return $this;
+    }
+
+    /**
+     * The icon shown next to each answer, when it should differ from icon().
+     */
+    public function avatar(string|Htmlable|Closure|null $avatar): static
+    {
+        $this->avatar = $avatar;
+
+        return $this;
+    }
+
+    public function getIcon(): string|Htmlable|null
+    {
+        $icon = $this->evaluate($this->icon);
+
+        return filled($icon) ? $icon : null;
+    }
+
+    public function getAvatar(): string|Htmlable|null
+    {
+        $avatar = $this->evaluate($this->avatar);
+
+        return filled($avatar) ? $avatar : $this->getIcon();
     }
 
     /**
