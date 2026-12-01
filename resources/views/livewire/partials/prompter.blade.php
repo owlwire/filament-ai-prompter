@@ -1,6 +1,7 @@
 @php
     $scopeOptions = $this->getScopeOptions();
     $quickActions = $plugin->getQuickActions();
+    $avatar = $plugin->getAvatar();
     $markdownOptions = ['html_input' => 'escape', 'allow_unsafe_links' => false, 'renderer' => ['soft_break' => "<br>\n"]];
 @endphp
 
@@ -13,7 +14,7 @@
 >
     {{-- Greeting --}}
     <header class="ow-prompter__header">
-        <x-filament-ai-prompter::owl class="ow-prompter__logo" />
+        <x-filament-ai-prompter::assistant-icon :icon="$plugin->getIcon()" class="ow-prompter__logo" />
         <h1 class="ow-prompter__greeting">{{ $plugin->getGreeting() }}</h1>
 
         @if (count($messages))
@@ -42,7 +43,7 @@
                     'ow-message--failed' => $message['failed'] ?? false,
                 ]) wire:key="message-{{ $loop->index }}">
                     @if ($message['role'] === 'assistant')
-                        <x-filament-ai-prompter::owl class="ow-message__avatar" />
+                        <x-filament-ai-prompter::assistant-icon :icon="$avatar" class="ow-message__avatar" />
                         <div class="ow-message__body ow-prose">
                             {!! str($message['content'])->markdown($markdownOptions) !!}
                         </div>
@@ -66,7 +67,7 @@
 
             @if ($pendingPrompt)
                 <div class="ow-message ow-message--assistant" wire:key="message-pending">
-                    <x-filament-ai-prompter::owl class="ow-message__avatar ow-message__avatar--thinking" />
+                    <x-filament-ai-prompter::assistant-icon :icon="$avatar" class="ow-message__avatar ow-message__avatar--thinking" />
                     <div class="ow-message__body ow-prose ow-message__stream">
                         <span wire:stream="answer"></span><span class="ow-cursor"></span>
                     </div>

@@ -98,6 +98,7 @@ AiPrompterPlugin::make()
     ->systemPrompt(fn () => 'You are the assistant of '.filament()->getTenant()?->name.', a coffee machine retailer.')
 
     // UI
+    ->icon(asset('images/logo.svg'))
     ->greeting(fn ($user) => "Hi {$user->first_name} 👋")
     ->placeholder('Ask about orders, customers, products…')
     ->quickActions([
@@ -121,6 +122,27 @@ AiPrompterPlugin::make()
     ->navigationSort(1)
     ->slug('assistant');
 ```
+
+### Your own icon
+
+The assistant shows the Owlwire owl next to the greeting and next to every answer. Replace it with your own brand:
+
+```php
+AiPrompterPlugin::make()
+    // An icon from any Blade Icons set...
+    ->icon('heroicon-o-sparkles')
+    // ...an image URL or path...
+    ->icon(asset('images/logo.svg'))
+    // ...raw SVG...
+    ->icon(new HtmlString('<svg>...</svg>'))
+    // ...or a closure, e.g. each tenant's logo
+    ->icon(fn () => filament()->getTenant()?->logo_url)
+
+    // Optional: a different icon next to answers (defaults to icon())
+    ->avatar(asset('images/assistant.png'));
+```
+
+Icons from an icon set and SVG follow your panel's colours; images are shown as they are.
 
 ### Rendering the prompter anywhere
 

@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\HtmlString;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 use Owlwire\FilamentAiPrompter\Livewire\Prompter;
@@ -214,4 +215,46 @@ it('keeps line breaks in answers', function () {
     ]);
 
     Livewire::test(Prompter::class)->assertSeeHtml("Warm regards,<br>\nBean &amp; Co.");
+});
+
+it('shows the Owlwire owl by default', function () {
+    Livewire::test(Prompter::class)->assertSeeHtml('viewBox="10 8 100 102"');
+});
+
+it('uses a custom icon from an icon set', function () {
+    AiAssistant::plugin()->icon('heroicon-o-sparkles');
+
+    Livewire::test(Prompter::class)
+        ->assertDontSeeHtml('viewBox="10 8 100 102"')
+        ->assertSeeHtml('ow-prompter__logo');
+});
+
+it('uses a custom image as icon, and a separate avatar for answers', function () {
+    session()->put('owlwire-ai-prompter.admin.none.current', [
+        'messages' => [
+            ['role' => 'user', 'content' => 'Hi'],
+            ['role' => 'assistant', 'content' => 'Hello!'],
+        ],
+    ]);
+
+    AiAssistant::plugin()
+        ->icon(fn () => 'https://example.com/logo.svg')
+        ->avatar('/images/assistant.png');
+
+    Livewire::test(Prompter::class)
+        ->assertSeeHtml('src="https://example.com/logo.svg"')
+        ->assertSeeHtml('src="/images/assistant.png"')
+        ->assertDontSeeHtml('viewBox="10 8 100 102"');
+});
+
+it('uses the icon for answers when no avatar is set', function () {
+    AiAssistant::plugin()->icon('https://example.com/logo.svg');
+
+    expect(AiAssistant::plugin()->getAvatar())->toBe('https://example.com/logo.svg');
+});
+
+it('renders raw SVG as icon', function () {
+    AiAssistant::plugin()->icon(new HtmlString('<svg data-test="brand"></svg>'));
+
+    Livewire::test(Prompter::class)->assertSeeHtml('<svg data-test="brand"></svg>');
 });
