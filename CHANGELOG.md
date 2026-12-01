@@ -4,6 +4,12 @@ All notable changes to `filament-ai-prompter` will be documented in this file.
 
 ## Unreleased
 
+## v1.2.1 - 2026-12-01
+
+- Answers cut short by the length limit now show a notice, with how to get the rest.
+- The default `max_tokens` is now 4096 (was 2048), so longer answers such as reports and tables aren't cut.
+- `Assistant::wasTruncated()`.
+
 ## v1.2.0 - 2026-12-01
 
 - `AnswerGenerated` and `AnswerFailed` events, with the tokens used by each answer, to log usage or costs.

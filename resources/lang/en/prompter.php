@@ -34,4 +34,5 @@ return [
     'errors' => [
         'failed' => 'The assistant could not answer. Please try again.',
     ],
+    'truncated' => 'This answer was cut short because it reached the length limit. Ask to continue, or raise maxTokens() in the plugin.',
 ];

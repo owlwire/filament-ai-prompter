@@ -46,6 +46,10 @@
                         <x-filament-ai-prompter::assistant-icon :icon="$avatar" class="ow-message__avatar" />
                         <div class="ow-message__body ow-prose">
                             {!! str($message['content'])->markdown($markdownOptions) !!}
+
+                            @if ($message['truncated'] ?? false)
+                                <p class="ow-message__notice">{{ __('filament-ai-prompter::prompter.truncated') }}</p>
+                            @endif
                         </div>
                     @else
                         <div class="ow-message__body">

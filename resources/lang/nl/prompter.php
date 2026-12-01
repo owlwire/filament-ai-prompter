@@ -34,4 +34,5 @@ return [
     'errors' => [
         'failed' => 'De assistent kon niet antwoorden. Probeer het opnieuw.',
     ],
+    'truncated' => 'Dit antwoord is afgekapt omdat het de lengtelimiet bereikte. Vraag om verder te gaan, of verhoog maxTokens() in de plugin.',
 ];

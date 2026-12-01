@@ -10,6 +10,7 @@ use Owlwire\FilamentAiPrompter\Events\AnswerGenerated;
 use Owlwire\FilamentAiPrompter\Livewire\Prompter;
 use Owlwire\FilamentAiPrompter\Pages\AiAssistant;
 use Owlwire\FilamentAiPrompter\Tests\Fixtures\Customer;
+use Prism\Prism\Enums\FinishReason;
 use Prism\Prism\Facades\Prism;
 use Prism\Prism\Testing\TextResponseFake;
 use Prism\Prism\Text\Request;
@@ -328,4 +329,31 @@ it('adds excluded resources instead of replacing them', function () {
         ->excludeResources(['B', 'A']);
 
     expect((fn () => $this->excludedResources)->call($plugin))->toBe(['A', 'B']);
+});
+
+it('tells the user when an answer was cut short', function () {
+    Prism::fake([
+        TextResponseFake::make()
+            ->withText('The first part of a long answer')
+            ->withFinishReason(FinishReason::Length),
+    ]);
+
+    Livewire::test(Prompter::class)
+        ->set('prompt', 'Write a long report')
+        ->call('send')
+        ->call('generate')
+        ->assertSet('messages.1.truncated', true)
+        ->assertSee('This answer was cut short');
+});
+
+it('does not flag complete answers', function () {
+    Prism::fake([TextResponseFake::make()->withText('Done.')]);
+
+    $component = Livewire::test(Prompter::class)
+        ->set('prompt', 'Short question')
+        ->call('send')
+        ->call('generate')
+        ->assertDontSee('This answer was cut short');
+
+    expect($component->get('messages.1'))->not->toHaveKey('truncated');
 });
