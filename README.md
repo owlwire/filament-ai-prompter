@@ -37,7 +37,7 @@ Works with any business: the assistant learns what it can access from your panel
   <img alt="Mentioning an order with @ and drafting an email to the customer" src="https://raw.githubusercontent.com/owlwire/filament-ai-prompter/main/art/screenshot-mention-light.png">
 </picture>
 
-> **Filament AI Prompter Pro** is coming soon, with saved chat history, an Agent mode that can create and edit records, file and image attachments, a global `⌘K` assistant and usage limits.
+> **[AI Prompter Pro](https://owlwire.github.io/#pro)** adds saved chat history, the assistant on every page with `⌘K`, your own tools, usage limits and an audit log. Learn more at [owlwire.github.io](https://owlwire.github.io).
 
 ## Requirements
 
