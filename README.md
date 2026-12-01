@@ -187,6 +187,24 @@ class KnowledgeBaseContext implements ContextProvider
 AiPrompterPlugin::make()->contextProviders([KnowledgeBaseContext::class]);
 ```
 
+### Tracking usage
+
+After every answer an `AnswerGenerated` event is dispatched with the user, panel, tenant, provider, model, prompt, answer, the context sent and the tokens used. `AnswerFailed` is dispatched when the provider fails. Listen to them to log usage or costs:
+
+```php
+use Illuminate\Support\Facades\Event;
+use Owlwire\FilamentAiPrompter\Events\AnswerGenerated;
+
+Event::listen(function (AnswerGenerated $event) {
+    logger()->info('AI answer', [
+        'user' => $event->user?->getAuthIdentifier(),
+        'model' => $event->model,
+        'input_tokens' => $event->usage?->promptTokens,
+        'output_tokens' => $event->usage?->completionTokens,
+    ]);
+});
+```
+
 ## Privacy & security
 
 - Records are fetched through each resource's `getEloquentQuery()` and filtered by `canViewAny()` / `canView()`, so users only ever send data they can already see.

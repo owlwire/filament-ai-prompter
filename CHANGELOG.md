@@ -4,6 +4,13 @@ All notable changes to `filament-ai-prompter` will be documented in this file.
 
 ## Unreleased
 
+## v1.2.0 - 2026-12-01
+
+- `AnswerGenerated` and `AnswerFailed` events, with the tokens used by each answer, to log usage or costs.
+- `Assistant::getUsage()` returns the tokens used by the last answer.
+- Extension hooks on the `Prompter` component: `beforeSend()` (can refuse a prompt), `afterAnswer()` and `afterFailure()`.
+- `excludeResources()` now adds to the excluded resources instead of replacing them.
+
 ## v1.1.0 - 2026-12-01
 
 - `icon()` and `avatar()` replace the Owlwire owl with your own icon: an icon name from any Blade Icons set, an image URL or path, raw SVG, or a closure (for example a logo per tenant).
