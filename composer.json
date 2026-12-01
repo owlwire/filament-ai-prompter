@@ -2,7 +2,7 @@
     "name": "owlwire/filament-ai-prompter",
     "description": "An AI assistant prompt for Filament panels: ask questions about your data, mention records with @ and run quick actions.",
     "keywords": ["owlwire", "laravel", "filament", "filament-plugin", "ai", "llm", "assistant", "prompt"],
-    "homepage": "https://github.com/owlwire/filament-ai-prompter",
+    "homepage": "https://owlwire.github.io",
     "support": {
         "issues": "https://github.com/owlwire/filament-ai-prompter/issues",
         "source": "https://github.com/owlwire/filament-ai-prompter",
