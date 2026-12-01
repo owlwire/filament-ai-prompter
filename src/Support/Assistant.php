@@ -2,6 +2,7 @@
 
 namespace Owlwire\FilamentAiPrompter\Support;
 
+use Closure;
 use Filament\Facades\Filament;
 use Generator;
 use Owlwire\FilamentAiPrompter\AiPrompterPlugin;
@@ -11,6 +12,8 @@ use Prism\Prism\Enums\FinishReason;
 use Prism\Prism\Facades\Prism;
 use Prism\Prism\Streaming\Events\StreamEndEvent;
 use Prism\Prism\Streaming\Events\TextDeltaEvent;
+use Prism\Prism\Streaming\Events\ToolCallEvent;
+use Prism\Prism\Streaming\Events\ToolResultEvent;
 use Prism\Prism\Text\PendingRequest;
 use Prism\Prism\ValueObjects\Messages\AssistantMessage;
 use Prism\Prism\ValueObjects\Messages\UserMessage;
@@ -26,6 +29,13 @@ class Assistant
     protected ?Usage $usage = null;
 
     protected ?FinishReason $finishReason = null;
+
+    /**
+     * @var array<int, array{id: string, name: string, arguments: array<string, mixed>, success: bool|null, error: string|null}>
+     */
+    protected array $toolCalls = [];
+
+    protected ?Closure $toolCallCallback = null;
 
     public function __construct(protected AiPrompterPlugin $plugin)
     {
@@ -43,10 +53,19 @@ class Assistant
     {
         $this->usage = null;
         $this->finishReason = null;
+        $this->toolCalls = [];
 
         foreach ($this->request($prompt, $history, $context, $scope)->asStream() as $event) {
             if ($event instanceof TextDeltaEvent) {
                 yield $event->delta;
+            }
+
+            if ($event instanceof ToolCallEvent) {
+                $this->recordToolCall($event);
+            }
+
+            if ($event instanceof ToolResultEvent) {
+                $this->recordToolResult($event);
             }
 
             if ($event instanceof StreamEndEvent) {
@@ -76,6 +95,56 @@ class Assistant
     public function getUsage(): ?Usage
     {
         return $this->usage;
+    }
+
+    /**
+     * Called with the tool name and arguments whenever the model calls a
+     * tool while streaming, e.g. to show what the assistant is doing.
+     *
+     * @param  Closure(string, array<string, mixed>): void  $callback
+     */
+    public function onToolCall(Closure $callback): static
+    {
+        $this->toolCallCallback = $callback;
+
+        return $this;
+    }
+
+    /**
+     * Tools called while producing the last streamed answer.
+     *
+     * @return array<int, array{id: string, name: string, arguments: array<string, mixed>, success: bool|null, error: string|null}>
+     */
+    public function getToolCalls(): array
+    {
+        return $this->toolCalls;
+    }
+
+    protected function recordToolCall(ToolCallEvent $event): void
+    {
+        $arguments = $event->toolCall->arguments();
+
+        $this->toolCalls[] = [
+            'id' => $event->toolCall->id,
+            'name' => $event->toolCall->name,
+            'arguments' => $arguments,
+            'success' => null,
+            'error' => null,
+        ];
+
+        if ($this->toolCallCallback) {
+            ($this->toolCallCallback)($event->toolCall->name, $arguments);
+        }
+    }
+
+    protected function recordToolResult(ToolResultEvent $event): void
+    {
+        foreach ($this->toolCalls as $index => $call) {
+            if ($call['id'] === $event->toolResult->toolCallId) {
+                $this->toolCalls[$index]['success'] = $event->success;
+                $this->toolCalls[$index]['error'] = $event->error;
+            }
+        }
     }
 
     /**

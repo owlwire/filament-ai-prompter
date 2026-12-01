@@ -47,6 +47,15 @@
                         <div class="ow-message__body ow-prose">
                             {!! str($message['content'])->markdown($markdownOptions) !!}
 
+                            @if (! empty($message['tools']))
+                                <div class="ow-message__tools">
+                                    <x-filament::icon icon="heroicon-m-wrench-screwdriver" class="ow-icon ow-icon--sm" />
+                                    @foreach ($message['tools'] as $tool)
+                                        <span class="ow-chip ow-chip--small">{{ $tool }}</span>
+                                    @endforeach
+                                </div>
+                            @endif
+
                             @if ($message['truncated'] ?? false)
                                 <p class="ow-message__notice">{{ __('filament-ai-prompter::prompter.truncated') }}</p>
                             @endif
@@ -73,6 +82,7 @@
                 <div class="ow-message ow-message--assistant" wire:key="message-pending">
                     <x-filament-ai-prompter::assistant-icon :icon="$avatar" class="ow-message__avatar ow-message__avatar--thinking" />
                     <div class="ow-message__body ow-prose ow-message__stream">
+                        <p class="ow-message__activity" wire:stream="activity"></p>
                         <span wire:stream="answer"></span><span class="ow-cursor"></span>
                     </div>
                 </div>

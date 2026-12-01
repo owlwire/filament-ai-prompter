@@ -13,7 +13,10 @@ use Owlwire\FilamentAiPrompter\Tests\Fixtures\Customer;
 use Prism\Prism\Enums\FinishReason;
 use Prism\Prism\Facades\Prism;
 use Prism\Prism\Testing\TextResponseFake;
+use Prism\Prism\Testing\TextStepFake;
 use Prism\Prism\Text\Request;
+use Prism\Prism\ValueObjects\ToolCall;
+use Prism\Prism\ValueObjects\ToolResult;
 use Prism\Prism\ValueObjects\Usage;
 
 beforeEach(function () {
@@ -356,4 +359,36 @@ it('does not flag complete answers', function () {
         ->assertDontSee('This answer was cut short');
 
     expect($component->get('messages.1'))->not->toHaveKey('truncated');
+});
+
+it('shows which tools the assistant used', function () {
+    Event::fake([AnswerGenerated::class]);
+
+    $call = new ToolCall(id: 'call_1', name: 'check_stock', arguments: ['sku' => 'BEAN-ROB']);
+
+    Prism::fake([
+        TextResponseFake::make()
+            ->withText('Robusta is out of stock.')
+            ->withSteps(collect([
+                TextStepFake::make()
+                    ->withToolCalls([$call])
+                    ->withToolResults([new ToolResult('call_1', 'check_stock', ['sku' => 'BEAN-ROB'], '0 units')]),
+                TextStepFake::make()->withText('Robusta is out of stock.'),
+            ])),
+    ]);
+
+    Livewire::test(Prompter::class)
+        ->set('prompt', 'Is Robusta in stock?')
+        ->call('send')
+        ->call('generate')
+        ->assertSet('messages.1.content', 'Robusta is out of stock.')
+        ->assertSet('messages.1.tools', ['Check Stock'])
+        ->assertSee('Check Stock');
+
+    Event::assertDispatched(
+        AnswerGenerated::class,
+        fn ($event): bool => $event->toolCalls[0]['name'] === 'check_stock'
+            && $event->toolCalls[0]['arguments'] === ['sku' => 'BEAN-ROB']
+            && $event->toolCalls[0]['success'] === true,
+    );
 });
