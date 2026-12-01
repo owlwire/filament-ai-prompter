@@ -19,7 +19,7 @@ return [
 
     'model' => env('AI_PROMPTER_MODEL', 'claude-sonnet-5-5'),
 
-    'max_tokens' => (int) env('AI_PROMPTER_MAX_TOKENS', 2048),
+    'max_tokens' => (int) env('AI_PROMPTER_MAX_TOKENS', 4096),
 
     'temperature' => null,
 

@@ -35,7 +35,7 @@ class Prompter extends Component implements HasActions, HasSchemas
     public string $mode = 'ask';
 
     /**
-     * @var array<int, array{role: string, content: string, context?: array<int, string>, failed?: bool}>
+     * @var array<int, array{role: string, content: string, context?: array<int, string>, failed?: bool, truncated?: bool}>
      */
     #[Locked]
     public array $messages = [];
@@ -163,7 +163,11 @@ class Prompter extends Component implements HasActions, HasSchemas
                 $this->stream(to: 'answer', content: e($chunk));
             }
 
-            $this->messages[] = ['role' => 'assistant', 'content' => $answer];
+            $this->messages[] = array_filter([
+                'role' => 'assistant',
+                'content' => $answer,
+                'truncated' => $assistant->wasTruncated() ?: null,
+            ], fn (mixed $value): bool => $value !== null);
             $usage = $assistant->getUsage();
         } catch (Throwable $exception) {
             report($exception);

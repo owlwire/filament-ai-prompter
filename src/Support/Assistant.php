@@ -7,6 +7,7 @@ use Generator;
 use Owlwire\FilamentAiPrompter\AiPrompterPlugin;
 use Owlwire\FilamentAiPrompter\Context\ContextItem;
 use Owlwire\FilamentAiPrompter\Context\ContextRegistry;
+use Prism\Prism\Enums\FinishReason;
 use Prism\Prism\Facades\Prism;
 use Prism\Prism\Streaming\Events\StreamEndEvent;
 use Prism\Prism\Streaming\Events\TextDeltaEvent;
@@ -24,6 +25,8 @@ class Assistant
 
     protected ?Usage $usage = null;
 
+    protected ?FinishReason $finishReason = null;
+
     public function __construct(protected AiPrompterPlugin $plugin)
     {
         $this->registry = $plugin->getContextRegistry();
@@ -39,6 +42,7 @@ class Assistant
     public function stream(string $prompt, array $history = [], array $context = [], ?string $scope = null): Generator
     {
         $this->usage = null;
+        $this->finishReason = null;
 
         foreach ($this->request($prompt, $history, $context, $scope)->asStream() as $event) {
             if ($event instanceof TextDeltaEvent) {
@@ -47,6 +51,7 @@ class Assistant
 
             if ($event instanceof StreamEndEvent) {
                 $this->usage = $event->usage;
+                $this->finishReason = $event->finishReason;
             }
         }
     }
@@ -60,6 +65,7 @@ class Assistant
         $response = $this->request($prompt, $history, $context, $scope)->asText();
 
         $this->usage = $response->usage;
+        $this->finishReason = $response->finishReason;
 
         return $response->text;
     }
@@ -70,6 +76,14 @@ class Assistant
     public function getUsage(): ?Usage
     {
         return $this->usage;
+    }
+
+    /**
+     * Whether the last answer stopped because it reached maxTokens().
+     */
+    public function wasTruncated(): bool
+    {
+        return $this->finishReason === FinishReason::Length;
     }
 
     /**
