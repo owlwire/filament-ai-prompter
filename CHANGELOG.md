@@ -4,6 +4,12 @@ All notable changes to `filament-ai-prompter` will be documented in this file.
 
 ## Unreleased
 
+## v1.3.1 - 2026-12-08
+
+- The package homepage is now https://owlwire.github.io, and the README describes AI Prompter Pro.
+- CI actions are pinned to commit SHAs and kept up to date by Dependabot.
+- Releases are now immutable: a published version's tag and files can't be changed.
+
 ## v1.3.0 - 2026-12-01
 
 - Tool activity: while the model calls a tool, the answer shows "Using …", and the tools used are listed under the answer.
