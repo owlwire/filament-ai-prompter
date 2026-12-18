@@ -39,12 +39,10 @@ final class Markdown
         $lines = explode("\n", $markdown);
         $lastLine = (string) end($lines);
 
-        // "Text\n-" is a heading until the list item's text arrives.
-        if (preg_match('/^\s*(-+|=+)\s*$/', $lastLine) === 1) {
-            return implode("\n", array_slice($lines, 0, -1));
-        }
-
-        $lastLineIsComplete = $lastLine === '';
+        // "Text\n-" is a heading until the list item's text arrives, and a lone
+        // "|" below a table is a paragraph until its first cell does.
+        $lastLineIsAmbiguous = preg_match('/^\s*(-+|=+|\|)\s*$/', $lastLine) === 1;
+        $lastLineIsComplete = $lastLine === '' || $lastLineIsAmbiguous;
 
         if ($lastLineIsComplete) {
             array_pop($lines);
@@ -63,6 +61,10 @@ final class Markdown
         // A table needs its header and the whole "|---|---|" line below it.
         $isPendingTable = $rows === 1 || ($rows === 2 && ! $lastLineIsComplete);
 
-        return $isPendingTable ? implode("\n", array_slice($lines, 0, -$rows)) : $markdown;
+        if ($isPendingTable) {
+            $lines = array_slice($lines, 0, -$rows);
+        }
+
+        return $isPendingTable || $lastLineIsAmbiguous ? implode("\n", $lines) : $markdown;
     }
 }
