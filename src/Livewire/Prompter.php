@@ -21,6 +21,7 @@ use Owlwire\FilamentAiPrompter\Events\AnswerFailed;
 use Owlwire\FilamentAiPrompter\Events\AnswerGenerated;
 use Owlwire\FilamentAiPrompter\Pages\AiAssistant;
 use Owlwire\FilamentAiPrompter\Support\Assistant;
+use Owlwire\FilamentAiPrompter\Support\Markdown;
 use Prism\Prism\ValueObjects\Usage;
 use Throwable;
 
@@ -56,6 +57,11 @@ class Prompter extends Component implements HasActions, HasSchemas
     public const RESTORE_EVENT = 'owlwire-ai-prompter::restore-conversation';
 
     public const UNDO_SECONDS = 8;
+
+    /**
+     * Each update sends the whole answer so far, so they are spaced out.
+     */
+    protected const STREAM_INTERVAL_SECONDS = 0.08;
 
     public function mount(): void
     {
@@ -156,6 +162,7 @@ class Prompter extends Component implements HasActions, HasSchemas
 
         try {
             $answer = '';
+            $streamedAt = 0.0;
             $assistant = $this->assistant()->onToolCall(function (string $name, array $arguments): void {
                 $this->stream(to: 'activity', content: e($this->describeToolCall($name, $arguments)), replace: true);
             });
@@ -163,8 +170,13 @@ class Prompter extends Component implements HasActions, HasSchemas
             foreach ($assistant->stream($prompt, $this->history($history), $this->contextItems(), $this->scope) as $chunk) {
                 $answer .= $chunk;
 
-                $this->stream(to: 'answer', content: e($chunk));
+                if (microtime(true) - $streamedAt >= self::STREAM_INTERVAL_SECONDS) {
+                    $this->streamAnswer($answer);
+                    $streamedAt = microtime(true);
+                }
             }
+
+            $this->streamAnswer($answer);
 
             $toolCalls = $assistant->getToolCalls();
 
@@ -198,6 +210,11 @@ class Prompter extends Component implements HasActions, HasSchemas
 
         // Outside the try block: a failing listener must not mark the answer as failed.
         $this->afterAnswer($prompt, $answer, $usage, $toolCalls);
+    }
+
+    protected function streamAnswer(string $answer): void
+    {
+        $this->stream(to: 'answer', content: Markdown::renderPartial($answer), replace: true);
     }
 
     /**

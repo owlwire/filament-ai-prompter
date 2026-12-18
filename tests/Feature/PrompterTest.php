@@ -392,3 +392,23 @@ it('shows which tools the assistant used', function () {
             && $event->toolCalls[0]['success'] === true,
     );
 });
+
+it('streams formatted markdown', function () {
+    Prism::fake([TextResponseFake::make()->withText("Low stock:\n\n| Product | Stock |\n|---|---|\n| **Grinder** | 4 |\n\n<script>alert(1)</script>")]);
+
+    $component = Livewire::test(Prompter::class)->set('prompt', 'What is low?')->call('send');
+
+    ob_start();
+    $component->call('generate');
+    $output = '';
+
+    while (ob_get_level() > $this->obLevel) {
+        $output = ob_get_clean().$output;
+    }
+
+    expect($output)
+        ->toContain('<table>')
+        ->toContain('<strong>Grinder')
+        ->not->toContain('|---|')
+        ->not->toContain('<script>alert');
+});

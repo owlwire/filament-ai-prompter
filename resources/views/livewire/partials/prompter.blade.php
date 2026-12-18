@@ -2,7 +2,6 @@
     $scopeOptions = $this->getScopeOptions();
     $quickActions = $plugin->getQuickActions();
     $avatar = $plugin->getAvatar();
-    $markdownOptions = ['html_input' => 'escape', 'allow_unsafe_links' => false, 'renderer' => ['soft_break' => "<br>\n"]];
 @endphp
 
 <div
@@ -45,7 +44,7 @@
                     @if ($message['role'] === 'assistant')
                         <x-filament-ai-prompter::assistant-icon :icon="$avatar" class="ow-message__avatar" />
                         <div class="ow-message__body ow-prose">
-                            {!! str($message['content'])->markdown($markdownOptions) !!}
+                            {!! \Owlwire\FilamentAiPrompter\Support\Markdown::render($message['content']) !!}
 
                             @if (! empty($message['tools']))
                                 <div class="ow-message__tools">
@@ -83,7 +82,7 @@
                     <x-filament-ai-prompter::assistant-icon :icon="$avatar" class="ow-message__avatar ow-message__avatar--thinking" />
                     <div class="ow-message__body ow-prose ow-message__stream">
                         <p class="ow-message__activity" wire:stream="activity"></p>
-                        <span wire:stream="answer"></span><span class="ow-cursor"></span>
+                        <div class="ow-message__answer" wire:stream="answer"></div><span class="ow-cursor"></span>
                     </div>
                 </div>
             @endif

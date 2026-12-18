@@ -4,6 +4,8 @@ All notable changes to `filament-ai-prompter` will be documented in this file.
 
 ## Unreleased
 
+- Answers are formatted while they stream in. Tables, lists and bold text no longer show as raw Markdown until the answer ends.
+
 ## v1.3.1 - 2026-12-08
 
 - The package homepage is now https://owlwire.github.io, and the README describes AI Prompter Pro.
