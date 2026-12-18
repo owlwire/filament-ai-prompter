@@ -194,6 +194,10 @@
         </div>
     </form>
 
+    @if ($this->shouldShowContextHint())
+        <p class="ow-prompter__hint">{{ __('filament-ai-prompter::prompter.context_hint') }}</p>
+    @endif
+
     {{-- Quick actions --}}
     @if (count($quickActions) && ! count($messages))
         <div class="ow-prompter__actions">

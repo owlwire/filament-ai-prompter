@@ -414,6 +414,15 @@ class Prompter extends Component implements HasActions, HasSchemas
             ->all();
     }
 
+    /**
+     * Without a scope or a mention no records are sent, so the user is told
+     * how to add some. Override when the assistant gets data another way.
+     */
+    public function shouldShowContextHint(): bool
+    {
+        return blank($this->scope) && $this->context === [] && $this->getScopeOptions() !== [];
+    }
+
     protected function sessionKey(string $suffix = 'current'): string
     {
         $panel = Filament::getCurrentOrDefaultPanel()?->getId() ?? 'default';

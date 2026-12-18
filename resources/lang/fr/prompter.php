@@ -18,6 +18,7 @@ return [
     'scope' => [
         'all' => 'Toutes les données',
     ],
+    'context_hint' => 'Pour poser une question sur vos données, choisissez un type de données ou mentionnez un enregistrement avec @.',
     'add_context' => 'Ajouter du contexte',
     'remove_context' => 'Retirer le contexte',
     'new_conversation' => 'Nouvelle discussion',

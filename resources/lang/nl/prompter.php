@@ -18,6 +18,7 @@ return [
     'scope' => [
         'all' => 'Alle gegevens',
     ],
+    'context_hint' => 'Kies een gegevenstype of vermeld een record met @ om vragen over je gegevens te stellen.',
     'add_context' => 'Context toevoegen',
     'remove_context' => 'Context verwijderen',
     'new_conversation' => 'Nieuwe chat',
