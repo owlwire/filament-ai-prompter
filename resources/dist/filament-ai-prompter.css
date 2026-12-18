@@ -132,6 +132,8 @@
 .ow-mentions__type { flex-shrink: 0; color: var(--ow-text-muted); font-size: 0.75rem; }
 .ow-mentions__empty { padding: 0.625rem; color: var(--ow-text-muted); font-size: 0.875rem; }
 
+.ow-prompter__hint { margin: 0; color: var(--ow-text-muted); font-size: 0.8125rem; text-align: center; }
+
 /* Quick actions */
 .ow-prompter__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
 

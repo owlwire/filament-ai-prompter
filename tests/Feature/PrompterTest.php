@@ -412,3 +412,17 @@ it('streams formatted markdown', function () {
         ->not->toContain('|---|')
         ->not->toContain('<script>alert');
 });
+
+it('explains how to add data until a scope or a record is chosen', function () {
+    $customer = Customer::query()->create(['name' => 'Acme Coffee']);
+    $hint = 'choose a data type or mention a record';
+
+    Livewire::test(Prompter::class)
+        ->assertSee($hint)
+        ->set('scope', 'customer')
+        ->assertDontSee($hint)
+        ->set('scope', '')
+        ->assertSee($hint)
+        ->call('addContext', 'customer', (string) $customer->id)
+        ->assertDontSee($hint);
+});

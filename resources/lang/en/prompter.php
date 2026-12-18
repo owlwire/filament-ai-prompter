@@ -18,6 +18,7 @@ return [
     'scope' => [
         'all' => 'All data',
     ],
+    'context_hint' => 'To ask about your data, choose a data type or mention a record with @.',
     'add_context' => 'Add context',
     'remove_context' => 'Remove context',
     'new_conversation' => 'New chat',
