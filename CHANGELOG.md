@@ -4,6 +4,8 @@ All notable changes to `filament-ai-prompter` will be documented in this file.
 
 ## Unreleased
 
+## v1.3.2 - 2026-12-18
+
 - Answers are formatted while they stream in. Tables, lists and bold text no longer show as raw Markdown until the answer ends.
 - A hint under the prompt box explains how to add data when "All data" is selected and nothing is mentioned, since no records are sent in that case. Extensions can override `shouldShowContextHint()`.
 
